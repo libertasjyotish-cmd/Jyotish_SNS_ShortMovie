@@ -62,6 +62,11 @@ const HANDOVER_MS = 10_000;
  * limit and goes out coverless; the run that draws the cover after the render passes its own.
  */
 const COVER_TIMEOUT_MS = 60_000;
+/**
+ * Covers are drawn on their own Cloud Run service (same image as the renderer): the Monday batch
+ * fills every renderer instance and a cover queued behind it was refused with 429.
+ */
+const COVER_SERVICE_URL = 'https://jyotish-cover-36815266278.asia-northeast1.run.app';
 /** Budget of the cover drawn right after the render, which nothing is waiting on. */
 export const COVER_AHEAD_TIMEOUT_MS = 240_000;
 
@@ -83,16 +88,18 @@ export function isRendererConfigured(): boolean {
  */
 export class RendererService {
   private readonly baseUrl: string;
+  private readonly coverUrl: string;
   private readonly auth: GoogleAuth;
 
   constructor() {
     this.baseUrl = requireEnv('RENDERER_URL').replace(/\/$/, '');
+    this.coverUrl = (optionalEnv('COVER_RENDERER_URL') ?? COVER_SERVICE_URL).replace(/\/$/, '');
     const { client_email, private_key } = getGoogleCredentials();
     this.auth = new GoogleAuth({ credentials: { client_email, private_key } });
   }
 
-  private async identityToken(): Promise<string> {
-    const client = await this.auth.getIdTokenClient(this.baseUrl);
+  private async identityToken(audience = this.baseUrl): Promise<string> {
+    const client = await this.auth.getIdTokenClient(audience);
     const headers = await client.getRequestHeaders();
     const header = headers.get('authorization');
     if (!header) {
@@ -114,8 +121,27 @@ export class RendererService {
 
   /** Builds the still every platform lists the video with and returns both of its shapes. */
   async cover(request: CoverRequest, timeoutMs = COVER_TIMEOUT_MS): Promise<CoverResult> {
-    const token = await this.identityToken();
-    const response = await fetch(`${this.baseUrl}/cover`, {
+    try {
+      return await this.coverAt(this.coverUrl, request, timeoutMs);
+    } catch (error) {
+      if (
+        this.coverUrl === this.baseUrl ||
+        (error instanceof Error && error.name === 'TimeoutError')
+      ) {
+        throw error;
+      }
+      console.error(`${request.taskId} cover service failed, trying the renderer:`, error);
+      return this.coverAt(this.baseUrl, request, timeoutMs);
+    }
+  }
+
+  private async coverAt(
+    baseUrl: string,
+    request: CoverRequest,
+    timeoutMs: number,
+  ): Promise<CoverResult> {
+    const token = await this.identityToken(baseUrl);
+    const response = await fetch(`${baseUrl}/cover`, {
       method: 'POST',
       signal: AbortSignal.timeout(timeoutMs),
       headers: {
