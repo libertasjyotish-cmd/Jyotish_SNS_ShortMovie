@@ -107,6 +107,22 @@ const REST: Record<Sign, L3> = {
   Pisces: ['erschöpft es dich, die Gefühle aller aufzusaugen?', 'klären Musik und Wasser deinen Kopf', 'einer Zeit mit ruhiger Musik'],
 };
 /** [hook, full sentence after "Deshalb", "In …" dative]. */
+/** Keyed by the 4th sign from the Moon, the house of home and peace of mind (never spoken). */
+const HOME: Record<Sign, L3> = {
+  Aries: ['kannst du nicht einmal zu Hause stillsitzen?', 'beruhigt Bewegung deinen Kopf', 'etwas Bewegung zu Hause'],
+  Taurus: ['kannst du dich nicht einmal zu Hause erholen?', 'entspannst du dich, wenn dich Dinge umgeben, die du magst', 'einem Zimmer voller Lieblingsdinge'],
+  Gemini: ['kommt dein Kopf nicht einmal zu Hause zur Ruhe?', 'wird dein Kopf leichter, wenn du mit vertrauten Menschen sprichst', 'einer Zeit für entspannte Gespräche'],
+  Cancer: ['hast du nicht einmal zu Hause jemanden, an den du dich anlehnen kannst?', 'erfüllt es dich, dich sicher an jemanden anlehnen zu können', 'liebevoller Fürsorge'],
+  Leo: ['bleibst du sogar zu Hause ständig angespannt?', 'entspannst du dich, wenn deine Mühe gesehen wird', 'gegenseitiger Anerkennung'],
+  Virgo: ['lassen dich die Aufgaben nicht einmal zu Hause zur Ruhe kommen?', 'beruhigt eine aufgeräumte Umgebung deinen Kopf', 'einem aufgeräumten Zimmer'],
+  Libra: ['kommst du nicht einmal zu Hause zur Ruhe, weil du ständig an andere denkst?', 'findest du in einem schönen, harmonischen Raum dein Gleichgewicht', 'einem Zimmer voller geliebter Dinge'],
+  Scorpio: ['versteckst du sogar zu Hause, was du wirklich fühlst?', 'erholst du dich in Zeiten, in denen dich niemand stört', 'einem Ort ganz für dich allein'],
+  Sagittarius: ['fühlst du dich zu Hause wie eingeengt?', 'öffnen neue Ideen und Landschaften deinen Geist', 'Gesprächen über Bücher oder Reisen'],
+  Capricorn: ['lässt dich dein Pflichtgefühl nicht einmal zu Hause ausruhen?', 'gibt dir ein fester Tagesrhythmus Halt', 'einem festen Rhythmus jeden Tag'],
+  Aquarius: ['hast du das Gefühl, nicht einmal zu Hause einen eigenen Platz zu haben?', 'erholst du dich, wenn du dein eigenes Tempo halten kannst', 'einem Ort für dein eigenes Tempo'],
+  Pisces: ['bist du sogar zu Hause erschöpft, weil du die Gefühle deiner Familie mitträgst?', 'klärt ruhige Zeit allein deinen Kopf', 'einer Zeit mit leiser Musik'],
+};
+
 const IMPRESSION: Record<Sign, L3> = {
   Aries: ['hält man dich für einschüchternd?', 'wirkt dein entschlossenes Handeln hart', 'Rollen an vorderster Stelle'],
   Taurus: ['hält man dich für langsam?', 'wirkt deine Ruhe wie Trägheit', 'langfristigen Beziehungen'],
@@ -238,6 +254,8 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return { hook: hk(m, h), body: `${house(s, 4, 'dem Haus der Familie')} Deshalb möchtest du ${a}. In ${b} findest du echten Frieden.` }; },
   rest: (m) => { const s = signFrom(m, 12); const [h, a, b] = REST[s];
     return { hook: hk(m, h), body: `${house(s, 12, 'dem Haus der Erholung')} Deshalb ${a}. Mit ${b} kehrt deine Kraft ganz von selbst zurück.` }; },
+  home: (m) => { const s = signFrom(m, 4); const [h, a, b] = HOME[s];
+    return { hook: hk(m, h), body: `${house(s, 4, 'dem Haus des Zuhauses und der inneren Ruhe')} Deshalb ${a}. Mit ${b} kannst du dich zu Hause wirklich entspannen.` }; },
   impression: (m) => { const [h, a, b] = IMPRESSION[m];
     return { hook: hk(m, h), body: `${house(m, 1, 'dem Haus des Gesichts, das du zeigst')} Deshalb ${a}. In ${b} wird aus diesem Eindruck Vertrauen.` }; },
   avoid: (m) => { const s = signFrom(m, 6); const [h, a, b] = AVOID[s];
