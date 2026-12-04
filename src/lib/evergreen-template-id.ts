@@ -94,6 +94,22 @@ const REST: Record<Sign, L3> = {
   Aquarius: ['lelah hanya karena berada di tengah orang?', 'menjauh sesuai irama sendiri memulihkan Anda', 'waktu dengan irama Anda sendiri'],
   Pisces: ['lelah menyerap perasaan semua orang?', 'musik dan air menjernihkan pikiran Anda', 'waktu mendengar musik yang tenang'],
 };
+/** Keyed by the 4th sign from the Moon, the house of home and peace of mind (never spoken). */
+const HOME: Record<Sign, L3> = {
+  Aries: ['bahkan di rumah Anda sulit untuk diam?', 'bergerak membuat pikiran Anda tenang', 'waktu untuk bergerak di rumah'],
+  Taurus: ['bahkan di rumah Anda tak bisa beristirahat?', 'dikelilingi barang yang Anda sukai membuat Anda rileks', 'kamar yang penuh barang kesukaan Anda'],
+  Gemini: ['bahkan di rumah pikiran Anda tak bisa tenang?', 'berbincang dengan orang terdekat membuat pikiran Anda ringan', 'waktu untuk mengobrol santai'],
+  Cancer: ['bahkan di rumah tak ada tempat Anda bersandar?', 'bisa bersandar pada seseorang dengan tenang membuat hati Anda penuh', 'waktu untuk dimanja'],
+  Leo: ['bahkan di rumah Anda masih terus waspada?', 'usaha yang dihargai membuat Anda rileks', 'waktu untuk saling berterima kasih'],
+  Virgo: ['bahkan di rumah Anda tak bisa istirahat karena memikirkan pekerjaan rumah?', 'sekitar yang rapi membuat pikiran Anda tenang', 'kamar yang rapi'],
+  Libra: ['bahkan di rumah Anda tak bisa istirahat karena terlalu memikirkan orang lain?', 'ruang yang indah dan selaras memulihkan keseimbangan Anda', 'kamar yang dihias dengan barang kesukaan Anda'],
+  Scorpio: ['bahkan di rumah Anda menyembunyikan perasaan yang sebenarnya?', 'waktu tanpa gangguan memulihkan Anda', 'tempat untuk benar-benar sendiri'],
+  Sagittarius: ['di rumah Anda merasa sesak?', 'gagasan dan pemandangan baru membuka pikiran Anda', 'waktu untuk membicarakan buku atau perjalanan'],
+  Capricorn: ['bahkan di rumah Anda tak bisa istirahat karena terus memikul tugas?', 'irama hidup yang teratur membuat Anda stabil', 'hidup dengan irama yang sama setiap hari'],
+  Aquarius: ['bahkan di rumah Anda merasa tak punya tempat sendiri?', 'menjaga ritme sendiri memulihkan Anda', 'tempat untuk menjalani hari dengan ritme Anda sendiri'],
+  Pisces: ['bahkan di rumah Anda lelah memikul perasaan keluarga?', 'waktu tenang sendirian menjernihkan pikiran Anda', 'waktu untuk mendengarkan musik yang tenang'],
+};
+
 const IMPRESSION: Record<Sign, L3> = {
   Aries: ['orang menganggap Anda menakutkan?', 'cara Anda bertindak tanpa ragu terlihat keras', 'peran memimpin di depan'],
   Taurus: ['orang menganggap Anda lamban?', 'sikap tenang Anda terlihat lambat', 'hubungan jangka panjang'],
@@ -219,6 +235,8 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return { hook: hk(m, h), body: `${VA} ${P(s)} berkaitan dengan rumah ke-4 Anda, rumah keluarga. Itulah sebabnya Anda ingin ${a}. Di ${b}, Anda benar-benar tenang.` }; },
   rest: (m) => { const s = signFrom(m, 12); const [h, a, b] = REST[s];
     return { hook: hk(m, h), body: `${VA} ${P(s)} berkaitan dengan rumah ke-12 Anda, rumah istirahat. Itulah sebabnya ${a}. Dengan ${b}, tenaga kembali dengan sendirinya.` }; },
+  home: (m) => { const s = signFrom(m, 4); const [h, a, b] = HOME[s];
+    return { hook: hk(m, h), body: `${VA} ${P(s)} berkaitan dengan rumah ke-4 Anda, rumah tempat tinggal dan ketenangan hati. Itulah sebabnya ${a}. Dengan ${b}, Anda bisa benar-benar santai di rumah.` }; },
   impression: (m) => { const [h, a, b] = IMPRESSION[m];
     return { hook: hk(m, h), body: `${VA} ${P(m)} berkaitan dengan rumah ke-1 Anda, wajah yang Anda tunjukkan. Itulah sebabnya ${a}. Dalam ${b}, kesan itu menjadi kepercayaan.` }; },
   avoid: (m) => { const s = signFrom(m, 6); const [h, a, b] = AVOID[s];

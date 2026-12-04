@@ -94,6 +94,22 @@ const REST: Record<Sign, L3> = {
   Aquarius: ['être entouré de monde suffit à vous fatiguer ?', 'prendre du recul à votre rythme vous ressource', 'un moment à votre propre rythme'],
   Pisces: ['absorber les émotions de tous vous épuise ?', 'la musique et l’eau vous lavent l’esprit', 'un moment avec une musique douce'],
 };
+/** Keyed by the 4th sign from the Moon, the house of home and peace of mind (never spoken). */
+const HOME: Record<Sign, L3> = {
+  Aries: ['même chez vous, vous n’arrivez pas à rester tranquille ?', 'bouger vous apaise l’esprit', 'un moment pour bouger chez vous'],
+  Taurus: ['même chez vous, vous n’arrivez pas à vous reposer ?', 'être entouré de choses que vous aimez vous détend', 'une pièce remplie de vos objets préférés'],
+  Gemini: ['même chez vous, votre esprit ne se calme pas ?', 'parler avec vos proches allège votre esprit', 'un moment pour bavarder librement'],
+  Cancer: ['même chez vous, vous n’avez personne sur qui vous appuyer ?', 'pouvoir vous appuyer sur quelqu’un en confiance vous comble', 'un moment où l’on prend soin de vous'],
+  Leo: ['même chez vous, vous restez sur vos gardes ?', 'voir vos efforts reconnus vous détend', 'un moment pour vous remercier mutuellement'],
+  Virgo: ['même chez vous, les tâches vous empêchent de vous reposer ?', 'un cadre bien rangé vous apaise l’esprit', 'une pièce bien rangée'],
+  Libra: ['même chez vous, vous ne vous reposez pas à force de penser aux autres ?', 'un espace beau et harmonieux vous rend votre équilibre', 'une pièce décorée de choses que vous aimez'],
+  Scorpio: ['même chez vous, vous cachez ce que vous ressentez vraiment ?', 'le temps sans interruption vous permet de vous relever', 'un endroit où être entièrement seul'],
+  Sagittarius: ['chez vous, vous vous sentez étouffer ?', 'les idées et les paysages nouveaux vous ouvrent l’esprit', 'un moment pour parler de livres ou de voyages'],
+  Capricorn: ['même chez vous, le sens du devoir vous empêche de vous reposer ?', 'un rythme quotidien stable vous équilibre', 'une vie au même rythme chaque jour'],
+  Aquarius: ['même chez vous, vous sentez que vous n’avez pas votre place ?', 'garder votre propre rythme vous ressource', 'un endroit où vivre à votre rythme'],
+  Pisces: ['même chez vous, vous êtes épuisé de porter les émotions de votre famille ?', 'un moment calme seul vous lave l’esprit', 'un moment pour écouter une musique douce'],
+};
+
 const IMPRESSION: Record<Sign, L3> = {
   Aries: ['on vous trouve intimidant ?', 'votre façon d’agir sans hésiter paraît dure', 'les rôles en première ligne'],
   Taurus: ['on vous trouve lent ?', 'votre calme paraît de la lenteur', 'les relations sur le long terme'],
@@ -220,6 +236,8 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return { hook: hk(m, h), body: `${VA} ${P(s)} est lié à votre maison 4, celle de la famille. C’est pourquoi vous voulez ${a}. Dans ${b}, vous trouvez une vraie paix.` }; },
   rest: (m) => { const s = signFrom(m, 12); const [h, a, b] = REST[s];
     return { hook: hk(m, h), body: `${VA} ${P(s)} est lié à votre maison 12, celle du repos. C’est justement pour cela que ${a}. Avec ${b}, l’énergie revient d’elle-même.` }; },
+  home: (m) => { const s = signFrom(m, 4); const [h, a, b] = HOME[s];
+    return { hook: hk(m, h), body: `${VA} ${P(s)} est lié à votre maison 4, celle du foyer et de la paix intérieure. C’est pourquoi ${a}. Avec ${b}, vous vous détendez vraiment chez vous.` }; },
   impression: (m) => { const [h, a, b] = IMPRESSION[m];
     return { hook: hk(m, h), body: `${VA} ${P(m)} est lié à votre maison 1, l’image que vous montrez. C’est justement pour cela que ${a}. Dans ${b}, cette impression devient de la confiance.` }; },
   avoid: (m) => { const s = signFrom(m, 6); const [h, a, b] = AVOID[s];

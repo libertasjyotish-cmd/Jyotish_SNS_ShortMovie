@@ -24,6 +24,7 @@ export const SIGN_THEME_SERIES = [
   'love',
   'family',
   'nakshatra',
+  'home',
   'rest',
   'impression',
   'avoid',

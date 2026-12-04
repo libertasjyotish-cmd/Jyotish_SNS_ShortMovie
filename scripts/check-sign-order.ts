@@ -63,15 +63,20 @@ if (new Set(weeks).size !== SIGN_THEME_SERIES.length) {
   failures.push(`${weeks.length} weeks run ${weeks.join(', ')} instead of every series once`);
 }
 
+// A series added to the rotation goes after the weeks already planned, so they keep their scripts.
+for (const [week, series] of [['2026-W49', 'family'], ['2026-W50', 'nakshatra'], ['2026-W51', 'home']] as const) {
+  if (seriesForWeek(week) !== series) failures.push(`${week} runs ${seriesForWeek(week)}, want ${series}`);
+}
+
 if (seriesForWeek('2026-W43') !== 'compat') {
   failures.push(`2026-W43 runs ${seriesForWeek('2026-W43')}, want compat`);
 }
 
 // The first pass keeps the default narrator; only a repeat changes voice, and only to a male one.
-for (const week of ['2026-W43', '2026-W53', '2027-W01']) {
+for (const week of ['2026-W43', '2026-W53', '2027-W01', '2027-W03']) {
   if (reuseCycle(week) !== 0) failures.push(`${week} is cycle ${reuseCycle(week)}, want 0`);
 }
-if (reuseCycle('2027-W03') !== 1) failures.push(`2027-W03 is cycle ${reuseCycle('2027-W03')}, want 1`);
+if (reuseCycle('2027-W04') !== 1) failures.push(`2027-W04 is cycle ${reuseCycle('2027-W04')}, want 1`);
 if (voiceForTask('2026-W43-ja-libra', 'ja') !== undefined) {
   failures.push('2026-W43 ja is read by a rotated voice instead of the default');
 }

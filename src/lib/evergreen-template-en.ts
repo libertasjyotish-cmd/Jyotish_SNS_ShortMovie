@@ -104,6 +104,22 @@ const EN_REST: Record<Sign, Line3> = {
   Pisces: ['are you tired from absorbing everyone’s feelings?', 'music and water wash your mind clean', 'time to listen to quiet music'],
 };
 
+/** Keyed by the 4th sign from the Moon, the house of home and peace of mind (never spoken). */
+const EN_HOME: Record<Sign, Line3> = {
+  Aries: ['even at home, do you find it hard to sit still?', 'moving your body settles your mind', 'time to move your body at home'],
+  Taurus: ['does home still not feel restful?', 'being surrounded by things you love helps you unwind', 'a room filled with your favourite things'],
+  Gemini: ['even at home, does your mind feel unsettled?', 'talking with the people close to you lightens your mind', 'time to chat freely'],
+  Cancer: ['even at home, is there no one you can lean on?', 'being able to lean on someone safely fills you back up', 'time to be looked after'],
+  Leo: ['even at home, are you still on guard?', 'having your efforts recognised helps you unwind', 'time to thank each other'],
+  Virgo: ['even at home, do chores keep you from resting?', 'tidy surroundings settle your mind', 'a tidy room'],
+  Libra: ['even at home, are you too busy minding others to rest?', 'a beautiful, harmonious space restores your balance', 'a room decorated with things you love'],
+  Scorpio: ['even at home, do you hide how you really feel?', 'time no one interrupts is how you recover', 'a place where you can be completely alone'],
+  Sagittarius: ['does being at home make you feel suffocated?', 'new ideas and new sights open your mind', 'time to talk about books or travel'],
+  Capricorn: ['even at home, does a sense of duty keep you from resting?', 'a steady daily rhythm keeps you balanced', 'a life with the same rhythm every day'],
+  Aquarius: ['even at home, do you feel you have no place of your own?', 'keeping your own pace restores you', 'a place where you can live at your own pace'],
+  Pisces: ['even at home, are you worn out from carrying your family’s feelings?', 'quiet time alone washes your mind clean', 'time to listen to quiet music'],
+};
+
 const EN_IMPRESSION: Record<Sign, Line3> = {
   Aries: ['are you misunderstood as intimidating?', 'the way you act without hesitation looks strong', 'roles where you lead from the front'],
   Taurus: ['do people think you’re slow?', 'your calm presence looks unhurried', 'long-term relationships'],
@@ -245,6 +261,10 @@ const EN_SERIES: Record<SignThemeSeries, (moon: Sign) => EvergreenTemplate> = {
   rest: (moon) => {
     const s = signFrom(moon, 12); const [hook, why, place] = EN_REST[s];
     return { hook: moonHook(moon, hook), body: `In Vedic astrology, ${ruler(s)} is linked to your 12th house of rest. That is why ${why}. With ${place}, your energy comes back on its own.` };
+  },
+  home: (moon) => {
+    const s = signFrom(moon, 4); const [hook, why, place] = EN_HOME[s];
+    return { hook: moonHook(moon, hook), body: `In Vedic astrology, ${ruler(s)} is linked to your 4th house of home and peace of mind. That is why ${why}. With ${place}, you can truly relax at home.` };
   },
   impression: (moon) => {
     const [hook, why, place] = EN_IMPRESSION[moon];

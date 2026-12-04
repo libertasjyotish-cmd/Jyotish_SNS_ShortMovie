@@ -222,6 +222,31 @@ function restJa(moon: Sign): EvergreenTemplate {
   };
 }
 
+/** Keyed by the 4th sign from the Moon, the house of home and peace of mind (never spoken). */
+const JA_HOME: Record<Sign, RestLine> = {
+  Aries: { hook: '家にいても、じっとしていられずにいませんか？', why: '体を動かすと、心が落ち着く', place: '家の中で体を動かす時間' },
+  Taurus: { hook: '家にいても、心が休まらずにいませんか？', why: '心地よい物に囲まれると、心がほどける', place: 'お気に入りの物に囲まれた部屋' },
+  Gemini: { hook: '家にいても、気持ちが落ち着かずにいませんか？', why: '身近な人と言葉を交わすと、心が軽くなる', place: '気軽に話せる時間' },
+  Cancer: { hook: '家にいても、誰にも甘えられずにいませんか？', why: '安心して甘えられると、心が満たされる', place: '安心して甘えられる時間' },
+  Leo: { hook: '家にいても、気を張ったままでいませんか？', why: '頑張りを認めてもらえると、心がほどける', place: 'ねぎらい合える時間' },
+  Virgo: { hook: '家にいても、用事が気になって休めずにいませんか？', why: '身の回りが整うと、心も落ち着く', place: '整った部屋' },
+  Libra: { hook: '家にいても、人に気をつかって休めずにいませんか？', why: '美しく整った空間で、心が整う', place: '好きな物を飾った部屋' },
+  Scorpio: { hook: '家にいても、本当の気持ちを隠していませんか？', why: '誰にも邪魔されない時間で、心が立ち直る', place: '一人きりになれる場所' },
+  Sagittarius: { hook: '家にいると、息が詰まりそうになっていませんか？', why: '新しい考えや景色に触れると、心が広がる', place: '本や旅の話ができる時間' },
+  Capricorn: { hook: '家にいても、役目を果たそうとして休めずにいませんか？', why: '決まった暮らしのリズムがあると、心が安定する', place: '毎日同じリズムの暮らし' },
+  Aquarius: { hook: '家にいても、自分の居場所がないと感じていませんか？', why: '自分のペースを守れると、心が回復する', place: '自分のペースで過ごせる場所' },
+  Pisces: { hook: '家にいても、家族の気持ちを背負って疲れていませんか？', why: '静かに一人で過ごすと、心が洗われる', place: '静かに音楽を聴く時間' },
+};
+
+function homeJa(moon: Sign): EvergreenTemplate {
+  const fourth = signFrom(moon, 4);
+  const line = JA_HOME[fourth];
+  return {
+    hook: `${JA_SIGN[moon]}が月星座のあなた、${line.hook}`,
+    body: `インド占星術では、家と心の安らぎを表す4ハウスに${JA_RULER[RULER[fourth]]}が関わっています。${line.why}のは、そのためです。${line.place}があれば、家で心からくつろげます。`,
+  };
+}
+
 /** Keyed by the Moon sign itself, the 1st house counted from the Moon (never spoken). */
 const JA_IMPRESSION: Record<Sign, RestLine> = {
   Aries: { hook: '怖い人だと、誤解されていませんか？', why: '迷わず動く姿が、強く見える', place: '先頭に立つ場面' },
@@ -439,6 +464,7 @@ const JA_SERIES: Partial<Record<SignThemeSeries, (moon: Sign) => EvergreenTempla
   love: loveJa,
   money: moneyJa,
   family: familyJa,
+  home: homeJa,
   rest: restJa,
   impression: impressionJa,
   avoid: avoidJa,
