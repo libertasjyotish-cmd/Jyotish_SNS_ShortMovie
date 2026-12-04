@@ -65,6 +65,12 @@ const COVER_TIMEOUT_MS = 60_000;
 /** Budget of the cover drawn right after the render, which nothing is waiting on. */
 export const COVER_AHEAD_TIMEOUT_MS = 240_000;
 
+/**
+ * Cloud Run answers 429 without running anything when every instance is busy rendering (the
+ * Monday batch fills all of them), so such a cover was never tried and is not a failed attempt.
+ */
+export class RendererBusyError extends Error {}
+
 export function isRendererConfigured(): boolean {
   return Boolean(optionalEnv('RENDERER_URL'));
 }
@@ -129,6 +135,9 @@ export class RendererService {
       }),
     });
     const text = await response.text();
+    if (response.status === 429) {
+      throw new RendererBusyError(`Cover refused, renderer busy (429): ${text.slice(0, 300)}`);
+    }
     if (!response.ok) {
       throw new Error(`Cover failed (${response.status}): ${text.slice(0, 300)}`);
     }

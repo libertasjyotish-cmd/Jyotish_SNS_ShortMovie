@@ -3,7 +3,12 @@ import { resolveBackgroundUrl } from '@/lib/render';
 import { parseSignThemeId } from '@/lib/sign-themes';
 import { buildCoverText } from '@/lib/youtube-seo';
 import { zodiacName } from '@/lib/zodiac-names';
-import { CoverResult, isRendererConfigured, RendererService } from '@/services/renderer';
+import {
+  CoverResult,
+  isRendererConfigured,
+  RendererBusyError,
+  RendererService,
+} from '@/services/renderer';
 import { ContentQueue, GoogleSheetsService, RenderOutput } from '@/services/sheets';
 
 /**
@@ -74,6 +79,11 @@ export async function ensureCover(args: {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     console.error(`${task.task_id} cover failed:`, message);
+    // Each caller tries a cover a bounded number of times (the render webhook once, each post
+    // attempt once), so giving the attempt back cannot loop.
+    if (error instanceof RendererBusyError) {
+      await sheets.saveRenderOutput({ task_id: task.task_id, cover_attempts: attempts });
+    }
     return undefined;
   }
 }
