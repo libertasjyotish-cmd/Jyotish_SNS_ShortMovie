@@ -1,9 +1,9 @@
-import { GoogleAuth } from "google-auth-library";
-import { optionalEnv, requireEnv } from "@/lib/env";
-import { getGoogleCredentials } from "@/lib/google-credentials";
-import { NarrationVoice } from "@/lib/reuse-cycle";
-import { GeneratedScript } from "./gemini";
-import { Language, Pattern } from "./sheets";
+import { GoogleAuth } from 'google-auth-library';
+import { optionalEnv, requireEnv } from '@/lib/env';
+import { getGoogleCredentials } from '@/lib/google-credentials';
+import { NarrationVoice } from '@/lib/reuse-cycle';
+import { GeneratedScript } from './gemini';
+import { Language, Pattern } from './sheets';
 
 export interface RendererRequest {
   taskId: string;
@@ -15,7 +15,7 @@ export interface RendererRequest {
   /** Dated week a sign reading covers, drawn above the hook; omitted for evergreen themes. */
   period?: string;
   /** Text palette: `dark` over footage, `light` over pale illustrated backgrounds. */
-  theme?: "dark" | "light";
+  theme?: 'dark' | 'light';
   /** Duration window the renderer fits the speaking rate to. */
   target: { min: number; max: number };
   /** Speaker a repeated script is read by; omitted while a script is on its first run. */
@@ -40,7 +40,7 @@ export interface CoverRequest {
   note: string;
   /** Week a sign reading covers, or the series name of an evergreen video. */
   period: string;
-  theme?: "dark" | "light";
+  theme?: 'dark' | 'light';
 }
 
 /** Both shapes of the same cover: 9:16 for Instagram and Facebook, 16:9 for YouTube. */
@@ -66,8 +66,7 @@ const COVER_TIMEOUT_MS = 60_000;
  * Covers are drawn on their own Cloud Run service (same image as the renderer): the Monday batch
  * fills every renderer instance and a cover queued behind it was refused with 429.
  */
-const COVER_SERVICE_URL =
-  "https://jyotish-cover-36815266278.asia-northeast1.run.app";
+const COVER_SERVICE_URL = 'https://jyotish-cover-36815266278.asia-northeast1.run.app';
 /** Budget of the cover drawn right after the render, which nothing is waiting on. */
 export const COVER_AHEAD_TIMEOUT_MS = 240_000;
 
@@ -78,7 +77,7 @@ export const COVER_AHEAD_TIMEOUT_MS = 240_000;
 export class RendererBusyError extends Error {}
 
 export function isRendererConfigured(): boolean {
-  return Boolean(optionalEnv("RENDERER_URL"));
+  return Boolean(optionalEnv('RENDERER_URL'));
 }
 
 /**
@@ -93,10 +92,8 @@ export class RendererService {
   private readonly auth: GoogleAuth;
 
   constructor() {
-    this.baseUrl = requireEnv("RENDERER_URL").replace(/\/$/, "");
-    this.coverUrl = (
-      optionalEnv("COVER_RENDERER_URL") ?? COVER_SERVICE_URL
-    ).replace(/\/$/, "");
+    this.baseUrl = requireEnv('RENDERER_URL').replace(/\/$/, '');
+    this.coverUrl = (optionalEnv('COVER_RENDERER_URL') ?? COVER_SERVICE_URL).replace(/\/$/, '');
     const { client_email, private_key } = getGoogleCredentials();
     this.auth = new GoogleAuth({ credentials: { client_email, private_key } });
   }
@@ -104,44 +101,36 @@ export class RendererService {
   private async identityToken(audience = this.baseUrl): Promise<string> {
     const client = await this.auth.getIdTokenClient(audience);
     const headers = await client.getRequestHeaders();
-    const header = headers.get("authorization");
+    const header = headers.get('authorization');
     if (!header) {
-      throw new Error("Cloud Run identity token could not be issued");
+      throw new Error('Cloud Run identity token could not be issued');
     }
-    return header.replace(/^Bearer /, "");
+    return header.replace(/^Bearer /, '');
   }
 
   /** Hands the render over and hangs up; the result arrives at the callback URL. */
-  async start(
-    request: RendererRequest & { callbackUrl: string },
-  ): Promise<void> {
+  async start(request: RendererRequest & { callbackUrl: string }): Promise<void> {
     try {
       await this.post(request, HANDOVER_MS);
     } catch (error) {
       // Hanging up is the expected path: the render outlives this request by minutes.
-      if (error instanceof Error && error.name === "AbortError") return;
+      if (error instanceof Error && error.name === 'AbortError') return;
       throw error;
     }
   }
 
   /** Builds the still every platform lists the video with and returns both of its shapes. */
-  async cover(
-    request: CoverRequest,
-    timeoutMs = COVER_TIMEOUT_MS,
-  ): Promise<CoverResult> {
+  async cover(request: CoverRequest, timeoutMs = COVER_TIMEOUT_MS): Promise<CoverResult> {
     try {
       return await this.coverAt(this.coverUrl, request, timeoutMs);
     } catch (error) {
       if (
         this.coverUrl === this.baseUrl ||
-        (error instanceof Error && error.name === "TimeoutError")
+        (error instanceof Error && error.name === 'TimeoutError')
       ) {
         throw error;
       }
-      console.error(
-        `${request.taskId} cover service failed, trying the renderer:`,
-        error,
-      );
+      console.error(`${request.taskId} cover service failed, trying the renderer:`, error);
       return this.coverAt(this.baseUrl, request, timeoutMs);
     }
   }
@@ -153,12 +142,12 @@ export class RendererService {
   ): Promise<CoverResult> {
     const token = await this.identityToken(baseUrl);
     const response = await fetch(`${baseUrl}/cover`, {
-      method: "POST",
+      method: 'POST',
       signal: AbortSignal.timeout(timeoutMs),
       headers: {
         Authorization: `Bearer ${token}`,
-        "X-Cron-Secret": requireEnv("CRON_SECRET"),
-        "Content-Type": "application/json",
+        'X-Cron-Secret': requireEnv('CRON_SECRET'),
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         task_id: request.taskId,
@@ -173,14 +162,10 @@ export class RendererService {
     });
     const text = await response.text();
     if (response.status === 429) {
-      throw new RendererBusyError(
-        `Cover refused, renderer busy (429): ${text.slice(0, 300)}`,
-      );
+      throw new RendererBusyError(`Cover refused, renderer busy (429): ${text.slice(0, 300)}`);
     }
     if (!response.ok) {
-      throw new Error(
-        `Cover failed (${response.status}): ${text.slice(0, 300)}`,
-      );
+      throw new Error(`Cover failed (${response.status}): ${text.slice(0, 300)}`);
     }
     return JSON.parse(text) as CoverResult;
   }
@@ -190,22 +175,19 @@ export class RendererService {
     return JSON.parse(text) as RendererResult;
   }
 
-  private async post(
-    request: RendererRequest,
-    timeoutMs: number,
-  ): Promise<string> {
+  private async post(request: RendererRequest, timeoutMs: number): Promise<string> {
     const token = await this.identityToken();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const response = await fetch(`${this.baseUrl}/render`, {
-        method: "POST",
+        method: 'POST',
         signal: controller.signal,
         headers: {
           Authorization: `Bearer ${token}`,
-          "X-Cron-Secret": requireEnv("CRON_SECRET"),
-          "Content-Type": "application/json",
+          'X-Cron-Secret': requireEnv('CRON_SECRET'),
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           task_id: `${request.taskId}-${request.pattern}`,
@@ -230,9 +212,7 @@ export class RendererService {
 
       const text = await response.text();
       if (!response.ok) {
-        throw new Error(
-          `Renderer failed (${response.status}): ${text.slice(0, 300)}`,
-        );
+        throw new Error(`Renderer failed (${response.status}): ${text.slice(0, 300)}`);
       }
       return text;
     } finally {
