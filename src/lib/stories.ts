@@ -23,6 +23,20 @@ const STORY_ADS: Partial<Record<Language, string[]>> = {
     "ad-compat-d",
     "ad-premium-d",
   ],
+  ar: [
+    "ad-yearly-d-ar",
+    "ad-career-d-ar",
+    "ad-karkundali-d-ar",
+    "ad-lifetime-d-ar",
+    "ad-karma-d-ar",
+    "ad-compat-d-ar",
+    "ad-premium-d-ar",
+  ],
+};
+
+/** Languages whose ad stories go to only some platforms (ar: the Facebook page the ads target). */
+const AD_STORY_PLATFORMS: Partial<Record<Language, StoryPlatform[]>> = {
+  ar: ["Facebook"],
 };
 
 /** 19:30 JST: an evening slot between the 18:00 and 21:00 Reels. */
@@ -33,6 +47,10 @@ const STORY_GIVE_UP_MS = 6 * 3_600_000;
 const MAX_ATTEMPTS = 3;
 /** The report videos start going out as stories on this JST date. */
 const AD_STORIES_FROM = "2026-11-18";
+/** ar started on 2026-12-05 with a story posted by hand, so the cron takes over the next day. */
+const AD_STORIES_FROM_LANG: Partial<Record<Language, string>> = {
+  ar: "2026-12-06",
+};
 
 export type StoryPlatform = StoryItem["platform"];
 
@@ -100,17 +118,20 @@ async function queueAdStories(
 
   for (const lang of Object.keys(STORY_ADS) as Language[]) {
     const videoUrl = adStoryFor(lang, jstDate);
+    if (jstDate < (AD_STORIES_FROM_LANG[lang] ?? AD_STORIES_FROM)) continue;
     if (!videoUrl || !isDispatchEnabledFor(lang)) continue;
     await sheets.addStories(
-      STORY_PLATFORMS.filter(storiesEnabled).map((platform) => ({
-        story_id: `${jstDate}-${lang}-ad`,
-        lang_code: lang,
-        platform,
-        video_url: videoUrl,
-        post_after: new Date(due).toISOString(),
-        status: "Pending",
-        attempts: 0,
-      })),
+      (AD_STORY_PLATFORMS[lang] ?? STORY_PLATFORMS)
+        .filter(storiesEnabled)
+        .map((platform) => ({
+          story_id: `${jstDate}-${lang}-ad`,
+          lang_code: lang,
+          platform,
+          video_url: videoUrl,
+          post_after: new Date(due).toISOString(),
+          status: "Pending",
+          attempts: 0,
+        })),
     );
   }
 }
