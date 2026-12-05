@@ -47,3 +47,21 @@ ffprobe -v error -show_entries stream=width,height -show_entries format=duration
 | ad-lifetime-d | 29.5s |
 | ad-karma-d | 26.0s |
 | ad-compat-d | 26.0s |
+
+## アラビア語版とフォロワー限定配信（ar, 2026-12-05）
+
+`drafts/ads/ar.json` は ja の7本の訳（id は `<ja の id>-ar`、商品名は `ar/products` の表記）。
+生涯鑑定書と相性鑑定書には「家族との関係」を加えている。
+
+```
+node scripts/render-ads.mjs ar
+GOOGLE_SHEETS_ID=… GOOGLE_SERVICE_ACCOUNT_JSON=… node scripts/create-follower-ads.mjs ar 1000 7
+```
+
+`create-follower-ads.mjs` は `<lang>-facebook` ページのフォロワーだけ（`connections`）に、
+Facebook の配置だけで7本を出すトラフィック広告を作る。キャンペーンは全広告の作成後に ACTIVE になる。
+
+Meta 側の制約（2026-12 時点）：ページトークンでは `advideos` に上げられないので未公開のページ動画を使う。
+`connections` ターゲティングは廃止済みのため、対象はページのフォロワー（`page_liked`）と、1年以内にページに反応した人（`page_engaged`）の2つのカスタムオーディエンス（Meta が1つにまとめさせないため別々）。
+worldwide は EU の DSA（広告主名）と、台湾・シンガポール・マレーシア・タイの広告主認証が要るので、この4か国は除外している。
+途中で失敗したら `RESUME_VIDEOS` / `RESUME_CAMPAIGN` / `RESUME_AUDIENCE` / `RESUME_ENGAGED` で作成済みのものを再利用できる。
