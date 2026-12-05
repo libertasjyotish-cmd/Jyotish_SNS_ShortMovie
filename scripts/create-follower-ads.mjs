@@ -46,9 +46,15 @@ async function graph(method, p, params = {}) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const videos = {};
+// The page token cannot upload to the ad account (advideos → unknown error), so the reels go up as
+// unpublished page videos, which ads can use.
+// Resume a half-finished run with RESUME_VIDEOS='{"<id>":"<video id>",…}' and RESUME_CAMPAIGN=<id>.
+const videos = JSON.parse(process.env.RESUME_VIDEOS ?? '{}');
 for (const s of scripts) {
-  const { id } = await graph('POST', `${AD_ACCOUNT}/advideos`, { file_url: `${AD_BASE}/${s.id}.mp4`, name: s.id });
+  if (videos[s.id]) continue;
+  const { id } = await graph('POST', `${pageId}/videos`, {
+    file_url: `${AD_BASE}/${s.id}.mp4`, title: s.id, published: 'false',
+  });
   videos[s.id] = id;
   console.log('video', s.id, id);
 }
@@ -63,7 +69,7 @@ for (const s of scripts) {
 
 const start = new Date(Date.now() + 5 * 60_000);
 const end = new Date(start.getTime() + days * 86_400_000);
-const campaign = await graph('POST', `${AD_ACCOUNT}/campaigns`, {
+const campaign = process.env.RESUME_CAMPAIGN ? { id: process.env.RESUME_CAMPAIGN } : await graph('POST', `${AD_ACCOUNT}/campaigns`, {
   name: `鑑定書7本・フォロワー限定（${lang}）`,
   objective: 'OUTCOME_TRAFFIC',
   status: 'PAUSED',
@@ -72,7 +78,30 @@ const campaign = await graph('POST', `${AD_ACCOUNT}/campaigns`, {
   bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
 });
 console.log('campaign', campaign.id);
+// `connections` targeting is deprecated, so the followers come from a page engagement audience
+// (people who currently like or follow the page).
+const audience = process.env.RESUME_AUDIENCE ? { id: process.env.RESUME_AUDIENCE } : await graph('POST', `${AD_ACCOUNT}/customaudiences`, {
+  name: `${lang}ページのフォロワー`,
+  rule: {
+    inclusions: {
+      operator: 'or',
+      rules: [{
+        event_sources: [{ id: pageId, type: 'page' }],
+        retention_seconds: 0,
+        filter: { operator: 'and', filters: [{ field: 'event', operator: 'eq', value: 'page_liked' }] },
+      }],
+    },
+  },
+  prefill: '1',
+});
+console.log('audience', audience.id);
+// Worldwide includes the EU, which requires the DSA beneficiary/payor; reuse the existing ad sets' values.
+const { data: past } = await graph('GET', `${AD_ACCOUNT}/adsets`, { fields: 'dsa_beneficiary,dsa_payor', limit: '50' });
+const dsa = past.find((a) => a.dsa_beneficiary) ?? {};
+console.log('dsa', dsa.dsa_beneficiary, dsa.dsa_payor);
 const adset = await graph('POST', `${AD_ACCOUNT}/adsets`, {
+  dsa_beneficiary: dsa.dsa_beneficiary ?? 'Libertas Jyotish',
+  dsa_payor: dsa.dsa_payor ?? dsa.dsa_beneficiary ?? 'Libertas Jyotish',
   name: `${lang}ページのフォロワー・Facebookのみ`,
   campaign_id: campaign.id,
   status: 'ACTIVE',
@@ -83,11 +112,15 @@ const adset = await graph('POST', `${AD_ACCOUNT}/adsets`, {
   end_time: end.toISOString(),
   targeting: {
     geo_locations: { country_groups: ['worldwide'] },
-    connections: [{ id: pageId }],
+    // Taiwan and Singapore need verified advertiser declarations (*_UNIVERSAL) that this account lacks.
+    excluded_geo_locations: { countries: ['TW', 'SG'] },
+    custom_audiences: [{ id: audience.id }],
     age_min: 18,
     publisher_platforms: ['facebook'],
-    facebook_positions: ['feed', 'video_feeds', 'story', 'facebook_reels'],
+    facebook_positions: ['feed', 'story', 'facebook_reels'],
     targeting_automation: { advantage_audience: 0 },
+    // Otherwise Meta widens delivery beyond the audience.
+    targeting_relaxation_types: { lookalike: 0, custom_audience: 0 },
   },
 });
 console.log('adset', adset.id);

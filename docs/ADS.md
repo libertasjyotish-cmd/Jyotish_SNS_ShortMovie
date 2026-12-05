@@ -60,3 +60,8 @@ GOOGLE_SHEETS_ID=… GOOGLE_SERVICE_ACCOUNT_JSON=… node scripts/create-followe
 
 `create-follower-ads.mjs` は `<lang>-facebook` ページのフォロワーだけ（`connections`）に、
 Facebook の配置だけで7本を出すトラフィック広告を作る。キャンペーンは全広告の作成後に ACTIVE になる。
+
+Meta 側の制約（2026-12 時点）：ページトークンでは `advideos` に上げられないので未公開のページ動画を使う。
+`connections` ターゲティングは廃止済みのため、ページのフォロワーはエンゲージメントのカスタムオーディエンス（`page_liked`）で絞る。
+worldwide は EU の DSA（広告主名）と、台湾・シンガポールの申告が要るので、この2か国は除外している。
+途中で失敗したら `RESUME_VIDEOS` / `RESUME_CAMPAIGN` / `RESUME_AUDIENCE` で作成済みのものを再利用できる。
