@@ -47,3 +47,16 @@ ffprobe -v error -show_entries stream=width,height -show_entries format=duration
 | ad-lifetime-d | 29.5s |
 | ad-karma-d | 26.0s |
 | ad-compat-d | 26.0s |
+
+## アラビア語版とフォロワー限定配信（ar, 2026-12-05）
+
+`drafts/ads/ar.json` は ja の7本の訳（id は `<ja の id>-ar`、商品名は `ar/products` の表記）。
+生涯鑑定書と相性鑑定書には「家族との関係」を加えている。
+
+```
+node scripts/render-ads.mjs ar
+GOOGLE_SHEETS_ID=… GOOGLE_SERVICE_ACCOUNT_JSON=… node scripts/create-follower-ads.mjs ar 1000 7
+```
+
+`create-follower-ads.mjs` は `<lang>-facebook` ページのフォロワーだけ（`connections`）に、
+Facebook の配置だけで7本を出すトラフィック広告を作る。キャンペーンは全広告の作成後に ACTIVE になる。
