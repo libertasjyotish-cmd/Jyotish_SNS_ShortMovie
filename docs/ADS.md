@@ -63,5 +63,5 @@ Facebook の配置だけで7本を出すトラフィック広告を作る。キ�
 
 Meta 側の制約（2026-12 時点）：ページトークンでは `advideos` に上げられないので未公開のページ動画を使う。
 `connections` ターゲティングは廃止済みのため、対象はページのフォロワー（`page_liked`）と、1年以内にページに反応した人（`page_engaged`）の2つのカスタムオーディエンス（Meta が1つにまとめさせないため別々）。
-worldwide は EU の DSA（広告主名）と、台湾・シンガポールの申告が要るので、この2か国は除外している。
+worldwide は EU の DSA（広告主名）と、台湾・シンガポール・マレーシア・タイの広告主認証が要るので、この4か国は除外している。
 途中で失敗したら `RESUME_VIDEOS` / `RESUME_CAMPAIGN` / `RESUME_AUDIENCE` / `RESUME_ENGAGED` で作成済みのものを再利用できる。

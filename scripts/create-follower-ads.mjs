@@ -128,8 +128,8 @@ const adset = await graph('POST', `${AD_ACCOUNT}/adsets`, {
   end_time: end.toISOString(),
   targeting: {
     geo_locations: { country_groups: ['worldwide'] },
-    // Taiwan and Singapore need verified advertiser declarations (*_UNIVERSAL) that this account lacks.
-    excluded_geo_locations: { countries: ['TW', 'SG'] },
+    // These countries need a verified advertiser/sponsor that this account lacks.
+    excluded_geo_locations: { countries: ['TW', 'SG', 'MY', 'TH'] },
     custom_audiences: [{ id: audience.id }, { id: engaged.id }],
     age_min: 18,
     publisher_platforms: ['facebook'],
