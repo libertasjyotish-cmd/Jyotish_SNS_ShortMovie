@@ -78,8 +78,8 @@ const campaign = process.env.RESUME_CAMPAIGN ? { id: process.env.RESUME_CAMPAIGN
   bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
 });
 console.log('campaign', campaign.id);
-// `connections` targeting is deprecated, so the followers come from a page engagement audience
-// (people who currently like or follow the page).
+// `connections` targeting is deprecated, so the audience is the page's followers plus everyone who
+// engaged with the page in the last year.
 const audience = process.env.RESUME_AUDIENCE ? { id: process.env.RESUME_AUDIENCE } : await graph('POST', `${AD_ACCOUNT}/customaudiences`, {
   name: `${lang}ページのフォロワー`,
   rule: {
@@ -95,6 +95,22 @@ const audience = process.env.RESUME_AUDIENCE ? { id: process.env.RESUME_AUDIENCE
   prefill: '1',
 });
 console.log('audience', audience.id);
+// Meta won't combine page_liked with other events in one audience, so the engagers are a second one.
+const engaged = process.env.RESUME_ENGAGED ? { id: process.env.RESUME_ENGAGED } : await graph('POST', `${AD_ACCOUNT}/customaudiences`, {
+  name: `${lang}ページに反応した人（365日）`,
+  rule: {
+    inclusions: {
+      operator: 'or',
+      rules: [{
+        event_sources: [{ id: pageId, type: 'page' }],
+        retention_seconds: 31536000,
+        filter: { operator: 'and', filters: [{ field: 'event', operator: 'eq', value: 'page_engaged' }] },
+      }],
+    },
+  },
+  prefill: '1',
+});
+console.log('engaged', engaged.id);
 // Worldwide includes the EU, which requires the DSA beneficiary/payor; reuse the existing ad sets' values.
 const { data: past } = await graph('GET', `${AD_ACCOUNT}/adsets`, { fields: 'dsa_beneficiary,dsa_payor', limit: '50' });
 const dsa = past.find((a) => a.dsa_beneficiary) ?? {};
@@ -114,7 +130,7 @@ const adset = await graph('POST', `${AD_ACCOUNT}/adsets`, {
     geo_locations: { country_groups: ['worldwide'] },
     // Taiwan and Singapore need verified advertiser declarations (*_UNIVERSAL) that this account lacks.
     excluded_geo_locations: { countries: ['TW', 'SG'] },
-    custom_audiences: [{ id: audience.id }],
+    custom_audiences: [{ id: audience.id }, { id: engaged.id }],
     age_min: 18,
     publisher_platforms: ['facebook'],
     facebook_positions: ['feed', 'story', 'facebook_reels'],
