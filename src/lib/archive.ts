@@ -22,6 +22,14 @@ export function isRetirable(platform: Platform): boolean {
   );
 }
 
+/**
+ * A terminated YouTube channel answers every call with "account … is suspended"; its videos went
+ * down with the channel, so the takedown is already done.
+ */
+export function isAlreadyTakenDown(platform: Platform, message: string): boolean {
+  return platform === 'YouTube' && /account of the authenticated user is suspended/i.test(message);
+}
+
 function parseRefs(value: string | undefined): PostedRef[] {
   if (!value) return [];
   try {

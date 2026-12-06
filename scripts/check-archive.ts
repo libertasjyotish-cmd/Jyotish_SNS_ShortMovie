@@ -5,6 +5,7 @@
 import {
   ARCHIVE_AFTER_DAYS,
   ARCHIVE_STORIES_AFTER_DAYS,
+  isAlreadyTakenDown,
   planQueueArchive,
   planStoryArchive,
   relocateRows,
@@ -94,6 +95,12 @@ try {
   threw = true;
 }
 expect(threw, 'a write to an archived row must fail instead of hitting another row');
+
+const suspended =
+  'The YouTube account of the authenticated user is suspended. In case the authenticated user is acting on behalf of another Google account, then this error refers to the latter.';
+expect(isAlreadyTakenDown('YouTube', suspended), 'suspended YouTube channel counts as taken down');
+expect(!isAlreadyTakenDown('YouTube', 'quotaExceeded'), 'other YouTube errors stay failed');
+expect(!isAlreadyTakenDown('Threads', suspended), 'only YouTube suspension counts');
 
 if (failures.length > 0) {
   console.error(`${failures.length} archive checks failed:`);

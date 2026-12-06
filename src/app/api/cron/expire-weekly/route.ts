@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sendAlert } from '@/lib/alert';
-import { isRetirable } from '@/lib/archive';
+import { isAlreadyTakenDown, isRetirable } from '@/lib/archive';
 import { isCronAuthorized } from '@/lib/auth';
 import { weekStartFromId } from '@/lib/schedule';
 import { FacebookService } from '@/services/facebook';
@@ -97,6 +97,13 @@ export async function GET(request: Request) {
           retired += 1;
         } catch (error) {
           const message = error instanceof Error ? error.message : 'Unknown error';
+          if (isAlreadyTakenDown(ref.platform, message)) {
+            ref.retired = true;
+            delete ref.retire_failed_at;
+            notes.push(`${ref.platform}:gone`);
+            retired += 1;
+            continue;
+          }
           ref.retire_failed_at = new Date().toISOString();
           notes.push(`${ref.platform}:failed`);
           failed += 1;
