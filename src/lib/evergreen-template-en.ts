@@ -331,6 +331,26 @@ const EN_SERIES: Record<SignThemeSeries, (moon: Sign) => EvergreenTemplate> = {
       body: `In Vedic astrology, even the same ${moon} Moon starts life under ${l1}, ${l2} or ${l3}. Which planetary period you are in now changes where your tailwind blows.`,
     };
   },
+  rahu: (moon) => {
+    const focus: Record<Sign, string> = {
+      Aries: 'bold new challenges',
+      Taurus: 'wealth and values',
+      Gemini: 'voice and networks',
+      Cancer: 'home and inner horizons',
+      Leo: 'stage and visibility',
+      Virgo: 'work and craft',
+      Libra: 'partnerships and ties',
+      Scorpio: 'deep transformation',
+      Sagittarius: 'learning and wider worlds',
+      Capricorn: 'status and standing',
+      Aquarius: 'unconventional ideas',
+      Pisces: 'vision and sensitivity',
+    };
+    return {
+      hook: `${moon}, did you know you have an 18-year Rahu period?`,
+      body: `In Vedic astrology, Rahu Dasha lasts 18 years and magnifies ${focus[moon]} for a ${moon} Moon. Whether you are in it now or approaching it changes your next move.`,
+    };
+  },
   sidereal: (sun) => ({
     hook: `${sun}, horoscopes call you ${EN_SUN_TRAIT[sun]}. Does that feel like someone else?`,
     body: 'Vedic astrology reads your personality from the Moon, which shows your heart, not the Sun, and places the signs by where the stars really are. Many people’s Sun and Moon signs differ, which may be why horoscopes never seem to fit.',

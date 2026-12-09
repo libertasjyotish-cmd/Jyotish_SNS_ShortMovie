@@ -553,6 +553,30 @@ function dashaJa(moon: Sign): EvergreenTemplate {
   };
 }
 
+const JA_RAHU: Record<Sign, string> = {
+  Aries: '新しい挑戦への勢い',
+  Taurus: '豊かさと価値観の更新',
+  Gemini: '言葉と人脈の広がり',
+  Cancer: '居場所と心の枠組み',
+  Leo: '舞台と表現のスケール',
+  Virgo: '仕事と技術の飛躍',
+  Libra: '対人関係と縁の広がり',
+  Scorpio: '深い探求と転身',
+  Sagittarius: '学びと海外への飛躍',
+  Capricorn: '立場と肩書きの刷新',
+  Aquarius: '常識を越えた発想',
+  Pisces: '感性と世界観の広がり',
+};
+
+function rahuJa(moon: Sign): EvergreenTemplate {
+  return {
+    hook: `${JA_SIGN[moon]}に巡る18年の「ラーフ期」を知っていましたか。`,
+    body:
+      `インド占星術では人生に18年間続くラーフ期があり、${JA_SIGN[moon]}の月では${JA_RAHU[moon]}が大きく動きやすい時期です。` +
+      '今ラーフ期に入っているか、いつ来るかで選び方が変わります。',
+  };
+}
+
 const JA_SERIES: Partial<Record<SignThemeSeries, (moon: Sign) => EvergreenTemplate>> = {
   work: workJa,
   compat: compatJa,
@@ -571,6 +595,7 @@ const JA_SERIES: Partial<Record<SignThemeSeries, (moon: Sign) => EvergreenTempla
   gana: ganaJa,
   sadesati: sadesatiJa,
   dasha: dashaJa,
+  rahu: rahuJa,
 };
 
 /** The fixed script of one sign in one series, or null while that series has no template. */

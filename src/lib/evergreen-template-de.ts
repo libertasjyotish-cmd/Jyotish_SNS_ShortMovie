@@ -308,6 +308,26 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
       body: `${VA} beginnt das Leben selbst beim Mondzeichen ${sign(m)} unter ${l1}, ${l2} oder ${l3}. In welcher Planetenperiode du gerade stehst, entscheidet, wo du Rückenwind hast.`,
     };
   },
+  rahu: (m) => {
+    const focus: Record<Sign, string> = {
+      Aries: 'mutige neue Aufbrüche',
+      Taurus: 'Wohlstand und neue Werte',
+      Gemini: 'Sprache und Kontakte',
+      Cancer: 'Zuhause und innere Weite',
+      Leo: 'Bühne und Sichtbarkeit',
+      Virgo: 'Arbeit und Können',
+      Libra: 'Beziehungen und Bündnisse',
+      Scorpio: 'tiefe Suche und Wandel',
+      Sagittarius: 'Lernen und weite Horizonte',
+      Capricorn: 'Stellung und Verantwortung',
+      Aquarius: 'ungewöhnliche Ideen',
+      Pisces: 'Feingefühl und Weltbild',
+    };
+    return {
+      hook: `${sign(m)}, wusstest du von der 18-jährigen Rahu-Phase?`,
+      body: `${VA} dauert die Rahu-Phase 18 Jahre und bringt beim Mondzeichen ${sign(m)} besonders ${focus[m]} in Bewegung. Ob du schon darin bist oder wann sie kommt, verändert deine Entscheidungen.`,
+    };
+  },
   sidereal: (sun) => ({
     hook: `${sign(sun)}, Horoskope nennen dich ${SUN_TRAIT[sun]}. Fühlt sich das fremd an?`,
     body: 'Die vedische Astrologie liest deinen Charakter am Mond, nicht an der Sonne, und nutzt die wahre Stellung der Sterne. Bei vielen stehen Sonne und Mond in verschiedenen Zeichen; vielleicht treffen Horoskope deshalb nie.',

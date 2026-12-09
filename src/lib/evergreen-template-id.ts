@@ -289,6 +289,26 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
       body: `${VA} bahkan dengan zodiak Bulan ${sign(m)} yang sama, awal hidup bisa dimulai dari ${l1}, ${l2}, atau ${l3}. Planet yang sedang menaungi periode Anda sekarang mengubah bidang mana yang paling mendukung langkah Anda.`,
     };
   },
+  rahu: (m) => {
+    const focus: Record<Sign, string> = {
+      Aries: 'tantangan baru yang berani',
+      Taurus: 'kelimpahan dan nilai hidup',
+      Gemini: 'kata-kata dan jaringan luas',
+      Cancer: 'tempat bernaung dan batin',
+      Leo: 'panggung dan daya tampil',
+      Virgo: 'pekerjaan dan keahlian',
+      Libra: 'hubungan dan kerja sama',
+      Scorpio: 'pencarian mendalam dan perubahan arah',
+      Sagittarius: 'ilmu dan wawasan luas',
+      Capricorn: 'kedudukan dan peran sosial',
+      Aquarius: 'gagasan di luar kebiasaan',
+      Pisces: 'kepekaan dan cara pandang',
+    };
+    return {
+      hook: `${sign(m)}, tahukah Anda ada periode Rahu selama 18 tahun?`,
+      body: `${VA} periode Rahu berlangsung 18 tahun dan menggerakkan ${focus[m]} dengan kuat bagi zodiak Bulan ${sign(m)}. Mengetahui apakah Anda sedang menjalaninya sekarang atau kapan ia tiba mengubah pilihan langkah Anda.`,
+    };
+  },
   sidereal: (sun) => ({
     hook: `${sign(sun)}, ramalan bilang Anda ${SUN_TRAIT[sun]}. Terasa bukan Anda?`,
     body: 'Astrologi Weda membaca watak dari Bulan, bukan Matahari, dan memakai posisi bintang yang sebenarnya. Banyak orang punya Matahari dan Bulan di zodiak berbeda; mungkin itu sebabnya ramalan tak pernah pas.',

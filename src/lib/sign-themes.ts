@@ -28,6 +28,7 @@ export const SIGN_THEME_SERIES = [
   'gana',
   'sadesati',
   'dasha',
+  'rahu',
   'rest',
   'impression',
   'avoid',
