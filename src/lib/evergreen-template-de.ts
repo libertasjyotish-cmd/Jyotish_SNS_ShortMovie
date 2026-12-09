@@ -1,7 +1,18 @@
 /** German Mon–Wed per-sign evergreen scripts (du): same structure and chart reasoning as the ja/en sets. */
 import { SIGNS, Sign, asSign } from '@/lib/placements';
 import type { SignThemeSeries } from '@/lib/sign-themes';
-import { EvergreenTemplate, Nakshatra, RULER, signFrom, signNakshatras } from '@/lib/evergreen-template';
+import {
+  DashaLord,
+  EvergreenTemplate,
+  Gana,
+  Nakshatra,
+  RULER,
+  sadesatiSigns,
+  signDashaLords,
+  signFrom,
+  signGanas,
+  signNakshatras,
+} from '@/lib/evergreen-template';
 import { zodiacName } from '@/lib/zodiac-names';
 
 const sign = (s: Sign) => zodiacName(s.toLowerCase(), 'de') ?? s;
@@ -268,6 +279,35 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return { hook: hk(m, h), body: `${house(s, 9, 'der Achse deines Lebens')} Was dir wirklich wichtig ist: ${a}. Wenn du ${b}, bist du am meisten du selbst.` }; },
   nakshatra: (m) => { const [a, b, c] = signNakshatras(m);
     return { hook: `Wusstest du, dass sich das Mondzeichen ${sign(m)} in drei teilt?`, body: `${VA} umfasst dieses Zeichen drei Nakshatras. In ${a} ${NAKSHATRA[a]}. In ${b} ${NAKSHATRA[b]}. In ${c} ${NAKSHATRA[c]}.` }; },
+  gana: (m) => {
+    const g = signGanas(m);
+    const label = g.length === 3 ? 'Deva, Manushya und Rakshasa' : `${g[0]} und ${g[1]}`;
+    const desc: Record<Gana, string> = {
+      Deva: 'Deva für Harmonie',
+      Manushya: 'Manushya für das Greifbare',
+      Rakshasa: 'Rakshasa für den eigenen Weg',
+    };
+    const detail = g.length === 3 ? `${desc.Deva}, ${desc.Manushya} oder ${desc.Rakshasa}` : `${desc[g[0]]} oder ${desc[g[1]]}`;
+    return {
+      hook: `${sign(m)}, wusstest du, dass du dich in ${label} teilst?`,
+      body: `${VA} teilt sich selbst das Mondzeichen ${sign(m)} je nach Mondposition in ${detail}. Welcher Gana zu dir gehört, verändert den Weg, der wirklich zu dir passt.`,
+    };
+  },
+  sadesati: (m) => {
+    const [prev, cur, next] = sadesatiSigns(m);
+    return {
+      hook: `${sign(m)}, wusstest du von deiner siebeneinhalbjährigen Sade Sati?`,
+      body: `${VA} bildet der Transit des Saturn durch ${sign(prev)}, ${sign(cur)} und ${sign(next)} siebeneinhalb Jahre des Neuaufbaus. Ob ${sign(cur)} dein Mondzeichen ist und wo du darin stehst, verändert den richtigen Zeitpunkt.`,
+    };
+  },
+  dasha: (m) => {
+    const DL: Record<DashaLord, string> = { Ketu: 'Ketu', Venus: 'Venus', Sun: 'Sonne', Moon: 'Mond', Mars: 'Mars', Rahu: 'Rahu', Jupiter: 'Jupiter', Saturn: 'Saturn', Mercury: 'Merkur' };
+    const [l1, l2, l3] = signDashaLords(m).map((l) => DL[l]);
+    return {
+      hook: `${sign(m)}, wusstest du, dass ein 120-Jahre-Dasha dein Timing lenkt?`,
+      body: `${VA} beginnt das Leben selbst beim Mondzeichen ${sign(m)} unter ${l1}, ${l2} oder ${l3}. In welcher Planetenperiode du gerade stehst, entscheidet, wo du Rückenwind hast.`,
+    };
+  },
   sidereal: (sun) => ({
     hook: `${sign(sun)}, Horoskope nennen dich ${SUN_TRAIT[sun]}. Fühlt sich das fremd an?`,
     body: 'Die vedische Astrologie liest deinen Charakter am Mond, nicht an der Sonne, und nutzt die wahre Stellung der Sterne. Bei vielen stehen Sonne und Mond in verschiedenen Zeichen; vielleicht treffen Horoskope deshalb nie.',

@@ -1,7 +1,18 @@
 /** Indonesian Mon–Wed per-sign evergreen scripts (Anda): same structure and chart reasoning as the ja/en sets. */
 import { SIGNS, Sign, asSign } from '@/lib/placements';
 import type { SignThemeSeries } from '@/lib/sign-themes';
-import { EvergreenTemplate, Nakshatra, RULER, signFrom, signNakshatras } from '@/lib/evergreen-template';
+import {
+  DashaLord,
+  EvergreenTemplate,
+  Gana,
+  Nakshatra,
+  RULER,
+  sadesatiSigns,
+  signDashaLords,
+  signFrom,
+  signGanas,
+  signNakshatras,
+} from '@/lib/evergreen-template';
 import { zodiacName } from '@/lib/zodiac-names';
 
 const sign = (s: Sign) => zodiacName(s.toLowerCase(), 'id') ?? s;
@@ -249,6 +260,35 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return { hook: hk(m, h), body: `${VA} ${P(s)} berkaitan dengan rumah ke-9 Anda, poros hidup Anda. Yang benar-benar Anda hargai adalah ${a}. Saat ${b}, Anda paling menjadi diri sendiri.` }; },
   nakshatra: (m) => { const [a, b, c] = signNakshatras(m);
     return { hook: `Tahukah Anda, ${sign(m)} terbagi menjadi tiga?`, body: `${VA} zodiak Bulan ${sign(m)} mencakup tiga nakshatra. Di ${a}, Anda ${NAKSHATRA[a]}. Di ${b}, Anda ${NAKSHATRA[b]}. Di ${c}, Anda ${NAKSHATRA[c]}.` }; },
+  gana: (m) => {
+    const g = signGanas(m);
+    const label = g.length === 3 ? 'Deva, Manushya, dan Rakshasa' : `${g[0]} dan ${g[1]}`;
+    const desc: Record<Gana, string> = {
+      Deva: 'Deva yang menjaga harmoni',
+      Manushya: 'Manushya yang membangun hal nyata',
+      Rakshasa: 'Rakshasa yang menempuh jalannya sendiri',
+    };
+    const detail = g.length === 3 ? `${desc.Deva}, ${desc.Manushya}, atau ${desc.Rakshasa}` : `${desc[g[0]]} atau ${desc[g[1]]}`;
+    return {
+      hook: `${sign(m)}, tahukah Anda zodiak ini terbagi menjadi ${label}?`,
+      body: `${VA} bahkan di dalam zodiak Bulan ${sign(m)} yang sama, letak Bulan membagi watak Gana Anda menjadi ${detail}. Mengetahui mana yang Anda miliki mengubah cara hidup yang paling cocok untuk Anda.`,
+    };
+  },
+  sadesati: (m) => {
+    const [prev, cur, next] = sadesatiSigns(m);
+    return {
+      hook: `${sign(m)}, tahukah Anda ada fase Sade Sati tujuh setengah tahun?`,
+      body: `${VA} saat Saturnus melintasi ${sign(prev)}, ${sign(cur)}, dan ${sign(next)}, terjadi masa tujuh setengah tahun untuk menata ulang fondasi hidup Anda. Apakah zodiak Bulan Anda benar-benar ${sign(cur)} dan sedang berada di fase itu menentukan waktu terbaik untuk melangkah.`,
+    };
+  },
+  dasha: (m) => {
+    const DL: Record<DashaLord, string> = { Ketu: 'Ketu', Venus: 'Venus', Sun: 'Matahari', Moon: 'Bulan', Mars: 'Mars', Rahu: 'Rahu', Jupiter: 'Jupiter', Saturn: 'Saturnus', Mercury: 'Merkurius' };
+    const [l1, l2, l3] = signDashaLords(m).map((l) => DL[l]);
+    return {
+      hook: `${sign(m)}, tahukah Anda siklus Dasha 120 tahun menggerakkan hidup Anda?`,
+      body: `${VA} bahkan dengan zodiak Bulan ${sign(m)} yang sama, awal hidup bisa dimulai dari ${l1}, ${l2}, atau ${l3}. Planet yang sedang menaungi periode Anda sekarang mengubah bidang mana yang paling mendukung langkah Anda.`,
+    };
+  },
   sidereal: (sun) => ({
     hook: `${sign(sun)}, ramalan bilang Anda ${SUN_TRAIT[sun]}. Terasa bukan Anda?`,
     body: 'Astrologi Weda membaca watak dari Bulan, bukan Matahari, dan memakai posisi bintang yang sebenarnya. Banyak orang punya Matahari dan Bulan di zodiak berbeda; mungkin itu sebabnya ramalan tak pernah pas.',
