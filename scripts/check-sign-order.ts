@@ -71,6 +71,7 @@ for (const [week, series] of [
   ['2026-W52', 'gana'],
   ['2026-W53', 'sadesati'],
   ['2027-W01', 'dasha'],
+  ['2027-W02', 'rahu'],
 ] as const) {
   if (seriesForWeek(week) !== series) failures.push(`${week} runs ${seriesForWeek(week)}, want ${series}`);
 }
@@ -80,10 +81,10 @@ if (seriesForWeek('2026-W43') !== 'compat') {
 }
 
 // The first pass keeps the default narrator; only a repeat changes voice, and only to a male one.
-for (const week of ['2026-W43', '2026-W53', '2027-W01', '2027-W06']) {
+for (const week of ['2026-W43', '2026-W53', '2027-W01', '2027-W07']) {
   if (reuseCycle(week) !== 0) failures.push(`${week} is cycle ${reuseCycle(week)}, want 0`);
 }
-if (reuseCycle('2027-W07') !== 1) failures.push(`2027-W07 is cycle ${reuseCycle('2027-W07')}, want 1`);
+if (reuseCycle('2027-W08') !== 1) failures.push(`2027-W08 is cycle ${reuseCycle('2027-W08')}, want 1`);
 if (voiceForTask('2026-W43-ja-libra', 'ja') !== undefined) {
   failures.push('2026-W43 ja is read by a rotated voice instead of the default');
 }

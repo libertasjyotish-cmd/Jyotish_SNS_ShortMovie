@@ -39,6 +39,7 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     gana: 'デーヴァ・マヌシャ・ラークシャサ',
     sadesati: '土星の7年半「サデサティ」',
     dasha: '120年周期「ダシャー」',
+    rahu: '18年の「ラーフ期」',
   },
   en: {
     compat: 'Compatibility',
@@ -58,6 +59,7 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     gana: 'Deva, Manushya & Rakshasa',
     sadesati: '7.5-Year Sade Sati',
     dasha: '120-Year Dasha Cycle',
+    rahu: '18-Year Rahu Dasha',
   },
   es: {
     compat: 'Compatibilidad',
@@ -77,6 +79,7 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     gana: 'Deva, Manushya y Rakshasa',
     sadesati: 'Sade Sati de 7 años y medio',
     dasha: 'Ciclo Dasha de 120 años',
+    rahu: 'Periodo de Rahu (18 años)',
   },
   pt: {
     compat: 'Compatibilidade',
@@ -96,6 +99,7 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     gana: 'Deva, Manushya e Rakshasa',
     sadesati: 'Sade Sati de 7 anos e meio',
     dasha: 'Ciclo Dasha de 120 anos',
+    rahu: 'Período de Rahu (18 anos)',
   },
   id: {
     compat: 'Kecocokan',
@@ -115,6 +119,7 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     gana: 'Gana: Deva, Manushya, Rakshasa',
     sadesati: 'Sade Sati 7,5 Tahun',
     dasha: 'Siklus Dasha 120 Tahun',
+    rahu: 'Periode Rahu 18 Tahun',
   },
   ar: {
     compat: 'التوافق',
@@ -134,6 +139,7 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     gana: 'الغانا: ديفا ومانوشيا وراكشاسا',
     sadesati: 'سادي ساتي لسبع سنوات ونصف',
     dasha: 'دورة داشا لـ 120 عاماً',
+    rahu: 'فترة راهو لـ 18 عاماً',
   },
   fr: {
     compat: 'Compatibilité',
@@ -153,6 +159,7 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     gana: 'Deva, Manushya et Rakshasa',
     sadesati: 'Sade Sati de 7 ans et demi',
     dasha: 'Cycle Dasha de 120 ans',
+    rahu: 'Période de Rahu (18 ans)',
   },
   de: {
     compat: 'Kompatibilität',
@@ -172,6 +179,7 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     gana: 'Deva, Manushya & Rakshasa',
     sadesati: '7,5 Jahre Sade Sati',
     dasha: '120-Jahre-Dasha-Zyklus',
+    rahu: '18 Jahre Rahu-Dasha',
   },
 };
 

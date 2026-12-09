@@ -289,6 +289,26 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
       body: `${VA} mesmo no signo lunar ${sign(m)}, a vida pode começar sob ${l1}, ${l2} ou ${l3}. O período planetário que você atravessa hoje muda por completo a área em que o vento sopra a seu favor.`,
     };
   },
+  rahu: (m) => {
+    const focus: Record<Sign, string> = {
+      Aries: 'novos desafios ousados',
+      Taurus: 'abundância e valores pessoais',
+      Gemini: 'comunicação e conexões',
+      Cancer: 'seu espaço e mundo interior',
+      Leo: 'palco e visibilidade',
+      Virgo: 'trabalho e habilidade',
+      Libra: 'relações e parcerias',
+      Scorpio: 'busca profunda e viradas',
+      Sagittarius: 'estudos e novos horizontes',
+      Capricorn: 'posição e reconhecimento',
+      Aquarius: 'ideias fora do comum',
+      Pisces: 'sensibilidade e visão de mundo',
+    };
+    return {
+      hook: `${sign(m)}, você sabia que existe um período de Rahu de 18 anos?`,
+      body: `${VA} o período de Rahu dura 18 anos e movimenta com força ${focus[m]} para a Lua em ${sign(m)}. Saber se você já está nessa fase ou quando ela chega muda as suas escolhas.`,
+    };
+  },
   sidereal: (sun) => ({
     hook: `${sign(sun)}, os horóscopos dizem que você é ${SUN_TRAIT[sun]}. Sente que não é você?`,
     body: 'A astrologia védica lê o seu caráter pela Lua, não pelo Sol, e usa a posição real das estrelas. Muita gente tem o Sol e a Lua em signos diferentes; talvez por isso os horóscopos não acertem.',
