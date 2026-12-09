@@ -4,7 +4,18 @@
  */
 import { SIGNS, Sign, asSign } from '@/lib/placements';
 import type { SignThemeSeries } from '@/lib/sign-themes';
-import { EvergreenTemplate, Nakshatra, RULER, signFrom, signNakshatras } from '@/lib/evergreen-template';
+import {
+  DashaLord,
+  EvergreenTemplate,
+  Gana,
+  Nakshatra,
+  RULER,
+  sadesatiSigns,
+  signDashaLords,
+  signFrom,
+  signGanas,
+  signNakshatras,
+} from '@/lib/evergreen-template';
 
 const EN_PLANET: Record<string, string> = {
   Sun: 'the Sun', Moon: 'the Moon', Mars: 'Mars', Mercury: 'Mercury', Jupiter: 'Jupiter',
@@ -289,6 +300,36 @@ const EN_SERIES: Record<SignThemeSeries, (moon: Sign) => EvergreenTemplate> = {
   nakshatra: (moon) => {
     const [a, b, c] = signNakshatras(moon);
     return { hook: `Did you know ${moon} splits into three?`, body: `In Vedic astrology, the Moon sign ${moon} spans three nakshatras. In ${a}, you ${EN_NAKSHATRA[a]}. In ${b}, you ${EN_NAKSHATRA[b]}. In ${c}, you ${EN_NAKSHATRA[c]}.` };
+  },
+  gana: (moon) => {
+    const ganas = signGanas(moon);
+    const label = ganas.length === 3 ? 'Deva, Manushya and Rakshasa' : `${ganas[0]} and ${ganas[1]}`;
+    const desc: Record<Gana, string> = {
+      Deva: 'harmony-seeking Deva',
+      Manushya: 'grounded Manushya',
+      Rakshasa: 'independent Rakshasa',
+    };
+    const detail = ganas.length === 3
+      ? `${desc.Deva}, ${desc.Manushya}, or ${desc.Rakshasa}`
+      : `${desc[ganas[0]]} or ${desc[ganas[1]]}`;
+    return {
+      hook: `${moon} splits into ${label} — did you know?`,
+      body: `In Vedic astrology, even the same ${moon} Moon splits by Gana into ${detail}. Which one you hold changes the path that fits you.`,
+    };
+  },
+  sadesati: (moon) => {
+    const [prev, cur, next] = sadesatiSigns(moon);
+    return {
+      hook: `${moon}, did you know you have a 7.5-year Sade Sati?`,
+      body: `In Vedic astrology, Saturn crossing ${prev}, ${cur} and ${next} marks a 7.5-year rebuilding phase. Whether ${cur} is your Moon sign and where you are in it changes when to move.`,
+    };
+  },
+  dasha: (moon) => {
+    const [l1, l2, l3] = signDashaLords(moon);
+    return {
+      hook: `${moon}, did you know a 120-year Dasha drives your timing?`,
+      body: `In Vedic astrology, even the same ${moon} Moon starts life under ${l1}, ${l2} or ${l3}. Which planetary period you are in now changes where your tailwind blows.`,
+    };
   },
   sidereal: (sun) => ({
     hook: `${sun}, horoscopes call you ${EN_SUN_TRAIT[sun]}. Does that feel like someone else?`,

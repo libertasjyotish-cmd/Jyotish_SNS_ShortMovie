@@ -36,6 +36,9 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     habit: 'やめると楽になる癖',
     nakshatra: '3つのナクシャトラ',
     home: '家で心が休まらない理由',
+    gana: 'デーヴァ・マヌシャ・ラークシャサ',
+    sadesati: '土星の7年半「サデサティ」',
+    dasha: '120年周期「ダシャー」',
   },
   en: {
     compat: 'Compatibility',
@@ -52,6 +55,9 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     turning: 'How Turning Points Arrive',
     habit: 'The Habit to Let Go Of',
     nakshatra: 'Its 3 Nakshatras',
+    gana: 'Deva, Manushya & Rakshasa',
+    sadesati: '7.5-Year Sade Sati',
+    dasha: '120-Year Dasha Cycle',
   },
   es: {
     compat: 'Compatibilidad',
@@ -68,6 +74,9 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     turning: 'Cómo llegan los cambios de rumbo',
     habit: 'El hábito que conviene dejar',
     nakshatra: 'Sus 3 nakshatras',
+    gana: 'Deva, Manushya y Rakshasa',
+    sadesati: 'Sade Sati de 7 años y medio',
+    dasha: 'Ciclo Dasha de 120 años',
   },
   pt: {
     compat: 'Compatibilidade',
@@ -84,6 +93,9 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     turning: 'Como chegam as viradas de vida',
     habit: 'O hábito que vale abandonar',
     nakshatra: 'Suas 3 nakshatras',
+    gana: 'Deva, Manushya e Rakshasa',
+    sadesati: 'Sade Sati de 7 anos e meio',
+    dasha: 'Ciclo Dasha de 120 anos',
   },
   id: {
     compat: 'Kecocokan',
@@ -100,6 +112,9 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     turning: 'Cara titik balik datang',
     habit: 'Kebiasaan yang sebaiknya dilepas',
     nakshatra: '3 Nakshatra-nya',
+    gana: 'Gana: Deva, Manushya, Rakshasa',
+    sadesati: 'Sade Sati 7,5 Tahun',
+    dasha: 'Siklus Dasha 120 Tahun',
   },
   ar: {
     compat: 'التوافق',
@@ -116,6 +131,9 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     turning: 'كيف تأتي نقاط التحول',
     habit: 'العادة التي يحسن تركها',
     nakshatra: 'نكشتراته الثلاث',
+    gana: 'الغانا: ديفا ومانوشيا وراكشاسا',
+    sadesati: 'سادي ساتي لسبع سنوات ونصف',
+    dasha: 'دورة داشا لـ 120 عاماً',
   },
   fr: {
     compat: 'Compatibilité',
@@ -132,6 +150,9 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     turning: 'Comment arrivent les tournants',
     habit: 'L’habitude à laisser tomber',
     nakshatra: 'Ses 3 nakshatras',
+    gana: 'Deva, Manushya et Rakshasa',
+    sadesati: 'Sade Sati de 7 ans et demi',
+    dasha: 'Cycle Dasha de 120 ans',
   },
   de: {
     compat: 'Kompatibilität',
@@ -148,6 +169,9 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     turning: 'Wie Wendepunkte kommen',
     habit: 'Die Gewohnheit, die du loslassen darfst',
     nakshatra: 'Seine 3 Nakshatras',
+    gana: 'Deva, Manushya & Rakshasa',
+    sadesati: '7,5 Jahre Sade Sati',
+    dasha: '120-Jahre-Dasha-Zyklus',
   },
 };
 

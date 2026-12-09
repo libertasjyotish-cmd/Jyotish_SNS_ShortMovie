@@ -1,7 +1,18 @@
 /** Arabic Mon–Wed per-sign evergreen scripts (2nd person masculine, as in the fixed CTA). */
 import { SIGNS, Sign, asSign } from '@/lib/placements';
 import type { SignThemeSeries } from '@/lib/sign-themes';
-import { EvergreenTemplate, Nakshatra, RULER, signFrom, signNakshatras } from '@/lib/evergreen-template';
+import {
+  DashaLord,
+  EvergreenTemplate,
+  Gana,
+  Nakshatra,
+  RULER,
+  sadesatiSigns,
+  signDashaLords,
+  signFrom,
+  signGanas,
+  signNakshatras,
+} from '@/lib/evergreen-template';
 import { zodiacName } from '@/lib/zodiac-names';
 
 const sign = (s: Sign) => zodiacName(s.toLowerCase(), 'ar') ?? s;
@@ -266,6 +277,36 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return { hook: hk(m, h), body: `${house(s, 9, 'محور حياتك')} ما تقدّره حقا هو ${a}. حين ${b}، تكون أكثر ما تكون على طبيعتك.` }; },
   nakshatra: (m) => { const [a, b, c] = signNakshatras(m);
     return { hook: `هل تعلم أن برج ${sign(m)} ينقسم إلى ثلاثة؟`, body: `${VA} يمتد برج القمر ${sign(m)} على ثلاث نكشترات. في ${NAKSHATRA[a][0]}، ${NAKSHATRA[a][1]}. في ${NAKSHATRA[b][0]}، ${NAKSHATRA[b][1]}. في ${NAKSHATRA[c][0]}، ${NAKSHATRA[c][1]}.` }; },
+  gana: (m) => {
+    const g = signGanas(m);
+    const name: Record<Gana, string> = { Deva: 'ديفا', Manushya: 'مانوشيا', Rakshasa: 'راكشاسا' };
+    const desc: Record<Gana, string> = {
+      Deva: 'ديفا الذي يميل إلى الانسجام',
+      Manushya: 'مانوشيا الذي يبني على أرض الواقع',
+      Rakshasa: 'راكشاسا الذي يشق طريقه بنفسه',
+    };
+    const label = g.length === 3 ? 'ديفا ومانوشيا وراكشاسا' : `${name[g[0]]} و${name[g[1]]}`;
+    const detail = g.length === 3 ? `${desc.Deva}، أو ${desc.Manushya}، أو ${desc.Rakshasa}` : `${desc[g[0]]} أو ${desc[g[1]]}`;
+    return {
+      hook: `${sign(m)}، هل تعلم أنه ينقسم إلى ${label}؟`,
+      body: `${VA} حتى داخل برج القمر ${sign(m)} نفسه، يحدد موقع القمر طبيعة الغانا لديك بين ${detail}. ومعرفة أيها يحكمك تغير بالكامل أسلوب الحياة الأنسب لك.`,
+    };
+  },
+  sadesati: (m) => {
+    const [prev, cur, next] = sadesatiSigns(m);
+    return {
+      hook: `${sign(m)}، هل تعلم أن له فترة سادي ساتي لسبع سنوات ونصف؟`,
+      body: `${VA} عبور زحل عبر ${sign(prev)} و${sign(cur)} و${sign(next)} يشكل سبع سنوات ونصف لإعادة بناء أساسك من جديد. معرفة إن كان برج قمرك هو ${sign(cur)} وإن كنت في هذه المرحلة تغير التوقيت الأنسب لحركتك.`,
+    };
+  },
+  dasha: (m) => {
+    const DL: Record<DashaLord, string> = { Ketu: 'كيتو', Venus: 'الزهرة', Sun: 'الشمس', Moon: 'القمر', Mars: 'المريخ', Rahu: 'راهو', Jupiter: 'المشتري', Saturn: 'زحل', Mercury: 'عطارد' };
+    const [l1, l2, l3] = signDashaLords(m).map((l) => DL[l]);
+    return {
+      hook: `${sign(m)}، هل تعلم أن دورة داشا لـ 120 عاما تحرك إيقاعك؟`,
+      body: `${VA} حتى مع برج القمر ${sign(m)} نفسه، تبدأ الحياة تحت ${l1} أو ${l2} أو ${l3}. والفترة الكوكبية التي تمر بها اليوم تغير بالكامل المجال الذي تجد فيه الرياح في صالحك.`,
+    };
+  },
   sidereal: (sun) => ({
     hook: `${sign(sun)}، تصفك الأبراج بأنك ${SUN_TRAIT[sun]}. هل تشعر أن هذا ليس أنت؟`,
     body: 'يقرأ علم التنجيم الفيدي شخصيتك من القمر لا من الشمس، ويعتمد الموقع الحقيقي للنجوم. كثيرون تقع شمسهم وقمرهم في برجين مختلفين، وربما لهذا لا تصيب الأبراج أبدا.',

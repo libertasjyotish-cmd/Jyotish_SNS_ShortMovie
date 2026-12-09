@@ -458,6 +458,101 @@ function nakshatraJa(moon: Sign): EvergreenTemplate {
   };
 }
 
+export type Gana = 'Deva' | 'Manushya' | 'Rakshasa';
+
+const NAKSHATRA_GANA: Record<Nakshatra, Gana> = {
+  Ashwini: 'Deva', Bharani: 'Manushya', Krittika: 'Rakshasa',
+  Rohini: 'Manushya', Mrigashira: 'Deva', Ardra: 'Manushya',
+  Punarvasu: 'Deva', Pushya: 'Deva', Ashlesha: 'Rakshasa',
+  Magha: 'Rakshasa', 'Purva Phalguni': 'Manushya', 'Uttara Phalguni': 'Manushya',
+  Hasta: 'Deva', Chitra: 'Rakshasa', Swati: 'Deva',
+  Vishakha: 'Rakshasa', Anuradha: 'Deva', Jyeshtha: 'Rakshasa',
+  Mula: 'Rakshasa', 'Purva Ashadha': 'Manushya', 'Uttara Ashadha': 'Manushya',
+  Shravana: 'Deva', Dhanishta: 'Rakshasa', Shatabhisha: 'Rakshasa',
+  'Purva Bhadrapada': 'Manushya', 'Uttara Bhadrapada': 'Manushya', Revati: 'Deva',
+};
+
+/** Unique ganas spanned by the sign's three nakshatras, in zodiac order. */
+export function signGanas(sign: Sign): Gana[] {
+  const seen = new Set<Gana>();
+  for (const n of signNakshatras(sign)) seen.add(NAKSHATRA_GANA[n]);
+  return Array.from(seen);
+}
+
+/** The three signs Saturn crosses during a Moon sign's 7.5-year Sade Sati (12th, 1st, 2nd). */
+export function sadesatiSigns(sign: Sign): [Sign, Sign, Sign] {
+  return [signFrom(sign, 12), sign, signFrom(sign, 2)];
+}
+
+export type DashaLord = 'Ketu' | 'Venus' | 'Sun' | 'Moon' | 'Mars' | 'Rahu' | 'Jupiter' | 'Saturn' | 'Mercury';
+
+const DASHA_ORDER: readonly DashaLord[] = [
+  'Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury',
+];
+
+/** The three Vimshottari Mahadasha lords a Moon sign can start life under (one per nakshatra). */
+export function signDashaLords(sign: Sign): [DashaLord, DashaLord, DashaLord] {
+  const [a, b, c] = signNakshatras(sign).map((n) => DASHA_ORDER[NAKSHATRAS.indexOf(n) % 9]);
+  return [a, b, c];
+}
+
+const JA_GANA: Record<Gana, [string, string]> = {
+  Deva: ['デーヴァ', '調和を重んじるデーヴァ'],
+  Manushya: ['マヌシャ', '現実を築くマヌシャ'],
+  Rakshasa: ['ラークシャサ', '自分の道を貫くラークシャサ'],
+};
+
+const JA_DASHA_LORD: Record<DashaLord, string> = {
+  Ketu: 'ケートゥ',
+  Venus: '金星',
+  Sun: '太陽',
+  Moon: '月',
+  Mars: '火星',
+  Rahu: 'ラーフ',
+  Jupiter: '木星',
+  Saturn: '土星',
+  Mercury: '水星',
+};
+
+function ganaJa(moon: Sign): EvergreenTemplate {
+  const ganas = signGanas(moon);
+  if (ganas.length === 3) {
+    return {
+      hook: `${JA_SIGN[moon]}は3つの「ガナ」に分かれると知っていましたか。`,
+      body:
+        `インド占星術では同じ${JA_SIGN[moon]}でも、月の位置でデーヴァ・マヌシャ・ラークシャサに分かれます。` +
+        '調和のデーヴァか、現実のマヌシャか、独自のラークシャサかで合う生き方は別物です。',
+    };
+  }
+  const [g1, g2] = ganas.map((g) => JA_GANA[g]);
+  return {
+    hook: `${JA_SIGN[moon]}は「${g1[0]}」と「${g2[0]}」に分かれると知っていましたか。`,
+    body:
+      `インド占星術では同じ${JA_SIGN[moon]}でも、月の位置で${g1[0]}と${g2[0]}のガナに分かれます。` +
+      `${g1[1]}か、${g2[1]}か。どちらなのかで合う生き方は別物です。`,
+  };
+}
+
+function sadesatiJa(moon: Sign): EvergreenTemplate {
+  const [prev, cur, next] = sadesatiSigns(moon);
+  return {
+    hook: `${JA_SIGN[moon]}には7年半続く「サデサティ」があると知っていましたか。`,
+    body:
+      `インド占星術では土星が${JA_SIGN[prev]}・${JA_SIGN[cur]}・${JA_SIGN[next]}を巡る7年半を、人生の土台を作り直す節目と見ます。` +
+      `自分の月星座が${JA_SIGN[cur]}か、今その時期にいるかで動くべき時が変わります。`,
+  };
+}
+
+function dashaJa(moon: Sign): EvergreenTemplate {
+  const [l1, l2, l3] = signDashaLords(moon).map((l) => JA_DASHA_LORD[l]);
+  return {
+    hook: `${JA_SIGN[moon]}の運気は120年の「ダシャー」で動くと知っていましたか。`,
+    body:
+      `インド占星術では同じ${JA_SIGN[moon]}でも、${l1}・${l2}・${l3}のどれから人生が始まるかが違います。` +
+      '今どの惑星の時期にいるかで、追い風が吹く分野はまるで別物です。',
+  };
+}
+
 const JA_SERIES: Partial<Record<SignThemeSeries, (moon: Sign) => EvergreenTemplate>> = {
   work: workJa,
   compat: compatJa,
@@ -473,6 +568,9 @@ const JA_SERIES: Partial<Record<SignThemeSeries, (moon: Sign) => EvergreenTempla
   nature: natureJa,
   sidereal: siderealJa,
   nakshatra: nakshatraJa,
+  gana: ganaJa,
+  sadesati: sadesatiJa,
+  dasha: dashaJa,
 };
 
 /** The fixed script of one sign in one series, or null while that series has no template. */
