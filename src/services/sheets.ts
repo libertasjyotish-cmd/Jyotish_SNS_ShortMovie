@@ -273,6 +273,7 @@ export const SHEET_NAMES = {
   evergreenScripts: 'Evergreen_Scripts',
   stories: 'Stories',
   threadsNewsletterLog: 'Threads_Newsletter_Log',
+  xNewsletterLog: 'X_Newsletter_Log',
 } as const;
 
 export type SheetName = (typeof SHEET_NAMES)[keyof typeof SHEET_NAMES];
@@ -354,6 +355,7 @@ export class GoogleSheetsService {
   private tableCache = new Map<SheetName, SheetTable>();
   private storiesSheetReady?: Promise<void>;
   private threadsNewsletterLogReady?: Promise<void>;
+  private xNewsletterLogReady?: Promise<void>;
 
   constructor() {
     const auth = new google.auth.GoogleAuth({
@@ -1637,6 +1639,95 @@ export class GoogleSheetsService {
       await this.patchRow(SHEET_NAMES.threadsNewsletterLog, existing.rowNumber, values);
     } else {
       await this.appendRow(SHEET_NAMES.threadsNewsletterLog, values);
+    }
+  }
+
+  private async ensureXNewsletterLogSheet(): Promise<void> {
+    if (!this.xNewsletterLogReady) {
+      this.xNewsletterLogReady = this.createNewsletterLogSheet(SHEET_NAMES.xNewsletterLog).catch(
+        (error) => {
+          this.xNewsletterLogReady = undefined;
+          throw error;
+        },
+      );
+    }
+    return this.xNewsletterLogReady;
+  }
+
+  private async createNewsletterLogSheet(sheetName: SheetName): Promise<void> {
+    const exists = async (): Promise<boolean> => {
+      const metadata = await this.sheets.spreadsheets.get({
+        spreadsheetId: this.spreadsheetId,
+        fields: 'sheets(properties(title))',
+      });
+      return Boolean(metadata.data.sheets?.some((sheet) => sheet.properties?.title === sheetName));
+    };
+    if (!(await exists())) {
+      try {
+        await withWriteRetry(() =>
+          this.sheets.spreadsheets.batchUpdate({
+            spreadsheetId: this.spreadsheetId,
+            requestBody: { requests: [{ addSheet: { properties: { title: sheetName } } }] },
+          }),
+        );
+      } catch (error) {
+        if (!(await exists())) throw error;
+      }
+    }
+    const header = await this.sheets.spreadsheets.values.get({
+      spreadsheetId: this.spreadsheetId,
+      range: `${sheetName}!1:1`,
+    });
+    if (!header.data.values?.[0]?.length) {
+      await withWriteRetry(() =>
+        this.sheets.spreadsheets.values.update({
+          spreadsheetId: this.spreadsheetId,
+          range: `${sheetName}!A1`,
+          valueInputOption: 'RAW',
+          requestBody: { values: [THREADS_NEWSLETTER_LOG_COLUMNS] },
+        }),
+      );
+      this.invalidate(sheetName);
+    }
+  }
+
+  async getXNewsletterLogs(): Promise<ThreadsNewsletterLogEntry[]> {
+    await this.ensureXNewsletterLogSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.xNewsletterLog);
+    return rows
+      .filter((row) => row.values.issue_id && row.values.lang_code)
+      .map((row) => ({
+        issue_id: row.values.issue_id,
+        lang_code: row.values.lang_code as Language,
+        status: (row.values.status === 'Posted' ? 'Posted' : 'Failed') as 'Posted' | 'Failed',
+        attempts: toNumber(row.values.attempts) ?? 0,
+        post_id: row.values.post_id || undefined,
+        reply_id: row.values.reply_id || undefined,
+        error: row.values.error || undefined,
+        updated_at: row.values.updated_at || undefined,
+      }));
+  }
+
+  async recordXNewsletterLog(entry: Omit<ThreadsNewsletterLogEntry, 'updated_at'>): Promise<void> {
+    await this.ensureXNewsletterLogSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.xNewsletterLog);
+    const existing = rows.find(
+      (row) => row.values.issue_id === entry.issue_id && row.values.lang_code === entry.lang_code,
+    );
+    const values: Record<string, string> = {
+      issue_id: entry.issue_id,
+      lang_code: entry.lang_code,
+      status: entry.status,
+      attempts: String(entry.attempts),
+      post_id: entry.post_id ?? '',
+      reply_id: entry.reply_id ?? '',
+      error: (entry.error ?? '').slice(0, 300),
+      updated_at: new Date().toISOString(),
+    };
+    if (existing) {
+      await this.patchRow(SHEET_NAMES.xNewsletterLog, existing.rowNumber, values);
+    } else {
+      await this.appendRow(SHEET_NAMES.xNewsletterLog, values);
     }
   }
 
