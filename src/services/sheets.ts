@@ -200,6 +200,28 @@ const STORY_COLUMNS = [
   'updated_at',
 ];
 
+export interface ThreadsNewsletterLogEntry {
+  issue_id: string;
+  lang_code: Language;
+  status: 'Posted' | 'Failed';
+  attempts: number;
+  post_id?: string;
+  reply_id?: string;
+  error?: string;
+  updated_at?: string;
+}
+
+const THREADS_NEWSLETTER_LOG_COLUMNS = [
+  'issue_id',
+  'lang_code',
+  'status',
+  'attempts',
+  'post_id',
+  'reply_id',
+  'error',
+  'updated_at',
+];
+
 export interface BackgroundAsset {
   asset_id: string;
   video_url: string;
@@ -250,6 +272,7 @@ export const SHEET_NAMES = {
   backgroundAssets: 'Background_Assets',
   evergreenScripts: 'Evergreen_Scripts',
   stories: 'Stories',
+  threadsNewsletterLog: 'Threads_Newsletter_Log',
 } as const;
 
 export type SheetName = (typeof SHEET_NAMES)[keyof typeof SHEET_NAMES];
@@ -330,6 +353,7 @@ export class GoogleSheetsService {
   private spreadsheetId: string;
   private tableCache = new Map<SheetName, SheetTable>();
   private storiesSheetReady?: Promise<void>;
+  private threadsNewsletterLogReady?: Promise<void>;
 
   constructor() {
     const auth = new google.auth.GoogleAuth({
@@ -1520,6 +1544,100 @@ export class GoogleSheetsService {
       ...patch,
       updated_at: new Date().toISOString(),
     });
+  }
+
+  private async ensureThreadsNewsletterLogSheet(): Promise<void> {
+    if (!this.threadsNewsletterLogReady) {
+      this.threadsNewsletterLogReady = this.createThreadsNewsletterLogSheet().catch((error) => {
+        this.threadsNewsletterLogReady = undefined;
+        throw error;
+      });
+    }
+    return this.threadsNewsletterLogReady;
+  }
+
+  private async threadsNewsletterLogExists(): Promise<boolean> {
+    const metadata = await this.sheets.spreadsheets.get({
+      spreadsheetId: this.spreadsheetId,
+      fields: 'sheets(properties(title))',
+    });
+    return Boolean(
+      metadata.data.sheets?.some(
+        (sheet) => sheet.properties?.title === SHEET_NAMES.threadsNewsletterLog,
+      ),
+    );
+  }
+
+  private async createThreadsNewsletterLogSheet(): Promise<void> {
+    if (!(await this.threadsNewsletterLogExists())) {
+      try {
+        await withWriteRetry(() =>
+          this.sheets.spreadsheets.batchUpdate({
+            spreadsheetId: this.spreadsheetId,
+            requestBody: {
+              requests: [{ addSheet: { properties: { title: SHEET_NAMES.threadsNewsletterLog } } }],
+            },
+          }),
+        );
+      } catch (error) {
+        if (!(await this.threadsNewsletterLogExists())) throw error;
+      }
+    }
+    const header = await this.sheets.spreadsheets.values.get({
+      spreadsheetId: this.spreadsheetId,
+      range: `${SHEET_NAMES.threadsNewsletterLog}!1:1`,
+    });
+    if (!header.data.values?.[0]?.length) {
+      await withWriteRetry(() =>
+        this.sheets.spreadsheets.values.update({
+          spreadsheetId: this.spreadsheetId,
+          range: `${SHEET_NAMES.threadsNewsletterLog}!A1`,
+          valueInputOption: 'RAW',
+          requestBody: { values: [THREADS_NEWSLETTER_LOG_COLUMNS] },
+        }),
+      );
+      this.invalidate(SHEET_NAMES.threadsNewsletterLog);
+    }
+  }
+
+  async getThreadsNewsletterLogs(): Promise<ThreadsNewsletterLogEntry[]> {
+    await this.ensureThreadsNewsletterLogSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.threadsNewsletterLog);
+    return rows
+      .filter((row) => row.values.issue_id && row.values.lang_code)
+      .map((row) => ({
+        issue_id: row.values.issue_id,
+        lang_code: row.values.lang_code as Language,
+        status: (row.values.status === 'Posted' ? 'Posted' : 'Failed') as 'Posted' | 'Failed',
+        attempts: toNumber(row.values.attempts) ?? 0,
+        post_id: row.values.post_id || undefined,
+        reply_id: row.values.reply_id || undefined,
+        error: row.values.error || undefined,
+        updated_at: row.values.updated_at || undefined,
+      }));
+  }
+
+  async recordThreadsNewsletterLog(entry: Omit<ThreadsNewsletterLogEntry, 'updated_at'>): Promise<void> {
+    await this.ensureThreadsNewsletterLogSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.threadsNewsletterLog);
+    const existing = rows.find(
+      (row) => row.values.issue_id === entry.issue_id && row.values.lang_code === entry.lang_code,
+    );
+    const values: Record<string, string> = {
+      issue_id: entry.issue_id,
+      lang_code: entry.lang_code,
+      status: entry.status,
+      attempts: String(entry.attempts),
+      post_id: entry.post_id ?? '',
+      reply_id: entry.reply_id ?? '',
+      error: (entry.error ?? '').slice(0, 300),
+      updated_at: new Date().toISOString(),
+    };
+    if (existing) {
+      await this.patchRow(SHEET_NAMES.threadsNewsletterLog, existing.rowNumber, values);
+    } else {
+      await this.appendRow(SHEET_NAMES.threadsNewsletterLog, values);
+    }
   }
 
   async getChannelConfig(lang_code: Language, platform: Platform): Promise<Channel | null> {

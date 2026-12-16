@@ -30,6 +30,12 @@ export interface ThreadsUploadParams {
   videoUrl: string;
 }
 
+export interface ThreadsImageUploadParams {
+  channel: Channel;
+  text: string;
+  imageUrl: string;
+}
+
 interface ThreadsError {
   error?: { message?: string; error_user_msg?: string };
   error_message?: string;
@@ -155,6 +161,50 @@ export class ThreadsService {
     });
 
     return container.id;
+  }
+
+  /** Creates an image+text Threads container (up to 500 chars); image downloads finish in seconds. */
+  async createImageContainer(params: ThreadsImageUploadParams): Promise<string> {
+    const accessToken = await this.accessTokenFor(params.channel);
+    const userId = params.channel.threads_user_id;
+    if (!userId) {
+      throw new Error(`Missing threads_user_id for channel "${params.channel.channel_id}"`);
+    }
+
+    const container = await request<{ id: string }>(`${API_BASE}/${userId}/threads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        media_type: 'IMAGE',
+        image_url: params.imageUrl,
+        text: params.text.slice(0, 500),
+        access_token: accessToken,
+      }).toString(),
+    });
+
+    return container.id;
+  }
+
+  /** Publishes an image+text post and optionally attaches a self-reply thread. */
+  async publishImagePost(
+    params: ThreadsImageUploadParams & { replyText?: string },
+  ): Promise<{ postId: string; replyId?: string; replyError?: string }> {
+    const containerId = await this.createImageContainer(params);
+    const ready = await this.waitUntilFinished(params.channel, containerId);
+    if (!ready) {
+      throw new Error(`Threads image container ${containerId} did not finish in time`);
+    }
+    const postId = await this.publishContainer(params.channel, containerId);
+    if (!params.replyText) return { postId };
+    try {
+      const replyId = await this.replyWithText(params.channel, postId, params.replyText);
+      return { postId, replyId };
+    } catch (error) {
+      return {
+        postId,
+        replyError: error instanceof Error ? error.message : 'Unknown reply error',
+      };
+    }
   }
 
   /** Throws when Threads gave up on the container, so the caller creates a new one. */
