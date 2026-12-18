@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sendAlert } from '@/lib/alert';
 import { isCronAuthorized } from '@/lib/auth';
 import { optionalEnv } from '@/lib/env';
+import { buildNewsletterCardUrl } from '@/lib/newsletter-card';
 import { xClientCredentials } from '@/lib/x-oauth';
 import { GoogleSheetsService, XAccountRecord } from '@/services/sheets';
 import { refreshXToken, X_LANGUAGES, XLanguage, XService } from '@/services/x';
@@ -23,6 +24,7 @@ interface FeedXItem {
 interface FeedLangItem {
   sendAfter: string;
   due: boolean;
+  postText?: string;
   x?: FeedXItem | null;
 }
 
@@ -149,8 +151,13 @@ export async function GET(request: Request) {
       const nextAttempts = prevAttempts + 1;
       try {
         const accessToken = await resolveAccessToken(sheets, account);
+        const cardImageUrl = buildNewsletterCardUrl({
+          bgImageUrl: item.x.imageUrl,
+          postText: item.postText,
+          lang,
+        });
         const result = await xService.publishThread(accessToken, {
-          imageUrl: item.x.imageUrl,
+          imageUrl: cardImageUrl,
           posts: item.x.posts,
         });
         await sheets.recordXNewsletterLog({
