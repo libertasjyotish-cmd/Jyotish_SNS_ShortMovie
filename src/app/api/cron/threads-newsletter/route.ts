@@ -36,10 +36,61 @@ interface FeedResponse {
   issues: FeedIssue[];
 }
 
+const THREADS_MAX_CHARS = 500;
+
 function isChannelPaused(pausedUntil?: string): boolean {
   if (!pausedUntil) return false;
   const ts = Date.parse(pausedUntil);
   return Number.isFinite(ts) && ts > Date.now();
+}
+
+function extractLinkBlock(replyText: string, lang: Language, kind: 'tuesday' | 'weekly'): string {
+  const trimmed = replyText.trim();
+  const lines = trimmed ? trimmed.split('\n') : [];
+  const startIdx = lines.findIndex((line) => line.startsWith('▸') || /^https?:\/\//.test(line.trim()));
+  const cleaned = (startIdx >= 0 ? lines.slice(startIdx) : [])
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => (/^https?:\/\//.test(line) ? line.replace(/…+$/, '') : line));
+
+  const urls = cleaned.filter((line) => /^https?:\/\//.test(line));
+  const chartUrl = `https://www.libertas-jyotish.com/${lang}/?utm_source=threads&utm_medium=social&utm_campaign=newsletter_${kind}`;
+  const hasChartUrl = urls.some((u) => u.includes(`/${lang}/?`));
+  if (!hasChartUrl) {
+    cleaned.push(chartUrl);
+  }
+  return cleaned.join('\n');
+}
+
+function trimBodyToLimit(body: string, maxLen: number): string {
+  if (body.length <= maxLen) return body;
+  if (maxLen <= 1) return body.slice(0, Math.max(0, maxLen));
+  const slice = body.slice(0, maxLen - 1).trimEnd();
+  const lastSpace = slice.lastIndexOf(' ');
+  const lastNewline = slice.lastIndexOf('\n');
+  const cut = Math.max(lastNewline, lastSpace > maxLen * 0.65 ? lastSpace : -1);
+  return `${(cut > 0 ? slice.slice(0, cut) : slice).trimEnd()}…`;
+}
+
+/**
+ * Threads tokens currently carry threads_content_publish (not threads_manage_replies),
+ * so self-replies return 403. Fold the product + chart links directly into the 500-char
+ * main post while preserving every URL intact.
+ */
+function buildSingleThreadsPost(
+  postText: string,
+  replyText: string | undefined,
+  lang: Language,
+  kind: 'tuesday' | 'weekly',
+): string {
+  const body = postText.trim();
+  const linkBlock = extractLinkBlock(replyText ?? '', lang, kind);
+  if (!linkBlock) return trimBodyToLimit(body, THREADS_MAX_CHARS);
+  const combined = `${body}\n\n${linkBlock}`;
+  if (combined.length <= THREADS_MAX_CHARS) return combined;
+  const maxBody = THREADS_MAX_CHARS - linkBlock.length - 2;
+  if (maxBody <= 20) return linkBlock.slice(0, THREADS_MAX_CHARS);
+  return `${trimBodyToLimit(body, maxBody)}\n\n${linkBlock}`;
 }
 
 export async function GET(request: Request) {
@@ -132,9 +183,8 @@ export async function GET(request: Request) {
       try {
         const result = await threads.publishImagePost({
           channel,
-          text: item.postText,
+          text: buildSingleThreadsPost(item.postText, item.replyText, lang, issue.kind),
           imageUrl: item.imageUrl,
-          replyText: item.replyText,
         });
         await sheets.recordThreadsNewsletterLog({
           issue_id: issue.id,
