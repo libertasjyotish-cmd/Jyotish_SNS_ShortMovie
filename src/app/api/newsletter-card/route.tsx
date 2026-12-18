@@ -112,8 +112,9 @@ export async function GET(req: NextRequest) {
     fetchBgDataUri(bgUrl),
   ]);
 
-  const titleFontSize = title.length > 38 ? 54 : title.length > 24 ? 60 : 68;
-  const hookFontSize = hook.length > 52 ? 38 : 44;
+  const titleFontSize =
+    title.length > 48 ? 46 : title.length > 34 ? 52 : title.length > 22 ? 58 : 64;
+  const hookFontSize = hook.length > 70 ? 32 : hook.length > 48 ? 36 : 42;
 
   const response = new ImageResponse(
     (
@@ -166,8 +167,9 @@ export async function GET(req: NextRequest) {
               style={{
                 display: 'flex',
                 width: '100%',
-                height: '440px',
-                marginTop: '24px',
+                height: '380px',
+                flexShrink: 0,
+                marginTop: '20px',
                 borderRadius: '20px',
                 overflow: 'hidden',
                 border: '1.5px solid #d7c39a',
@@ -189,9 +191,10 @@ export async function GET(req: NextRequest) {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '24px',
-              marginTop: '36px',
+              gap: '18px',
+              marginTop: '28px',
               marginBottom: 'auto',
+              overflow: 'hidden',
             }}
           >
             <div
