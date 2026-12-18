@@ -274,7 +274,32 @@ export const SHEET_NAMES = {
   stories: 'Stories',
   threadsNewsletterLog: 'Threads_Newsletter_Log',
   xNewsletterLog: 'X_Newsletter_Log',
+  xAccounts: 'X_Accounts',
 } as const;
+
+export interface XAccountRecord {
+  lang_code: 'ja' | 'en';
+  x_user_id?: string;
+  username?: string;
+  access_token?: string;
+  refresh_token?: string;
+  expires_at?: string;
+  oauth_state?: string;
+  code_verifier?: string;
+  updated_at?: string;
+}
+
+const X_ACCOUNTS_COLUMNS = [
+  'lang_code',
+  'x_user_id',
+  'username',
+  'access_token',
+  'refresh_token',
+  'expires_at',
+  'oauth_state',
+  'code_verifier',
+  'updated_at',
+];
 
 export type SheetName = (typeof SHEET_NAMES)[keyof typeof SHEET_NAMES];
 
@@ -356,6 +381,7 @@ export class GoogleSheetsService {
   private storiesSheetReady?: Promise<void>;
   private threadsNewsletterLogReady?: Promise<void>;
   private xNewsletterLogReady?: Promise<void>;
+  private xAccountsReady?: Promise<void>;
 
   constructor() {
     const auth = new google.auth.GoogleAuth({
@@ -1728,6 +1754,108 @@ export class GoogleSheetsService {
       await this.patchRow(SHEET_NAMES.xNewsletterLog, existing.rowNumber, values);
     } else {
       await this.appendRow(SHEET_NAMES.xNewsletterLog, values);
+    }
+  }
+
+  private async ensureXAccountsSheet(): Promise<void> {
+    if (!this.xAccountsReady) {
+      this.xAccountsReady = this.createSheetWithHeader(
+        SHEET_NAMES.xAccounts,
+        X_ACCOUNTS_COLUMNS,
+      ).catch((error) => {
+        this.xAccountsReady = undefined;
+        throw error;
+      });
+    }
+    return this.xAccountsReady;
+  }
+
+  private async createSheetWithHeader(sheetName: SheetName, columns: string[]): Promise<void> {
+    const exists = async (): Promise<boolean> => {
+      const metadata = await this.sheets.spreadsheets.get({
+        spreadsheetId: this.spreadsheetId,
+        fields: 'sheets(properties(title))',
+      });
+      return Boolean(metadata.data.sheets?.some((sheet) => sheet.properties?.title === sheetName));
+    };
+    if (!(await exists())) {
+      try {
+        await withWriteRetry(() =>
+          this.sheets.spreadsheets.batchUpdate({
+            spreadsheetId: this.spreadsheetId,
+            requestBody: { requests: [{ addSheet: { properties: { title: sheetName } } }] },
+          }),
+        );
+      } catch (error) {
+        if (!(await exists())) throw error;
+      }
+    }
+    const header = await this.sheets.spreadsheets.values.get({
+      spreadsheetId: this.spreadsheetId,
+      range: `${sheetName}!1:1`,
+    });
+    if (!header.data.values?.[0]?.length) {
+      await withWriteRetry(() =>
+        this.sheets.spreadsheets.values.update({
+          spreadsheetId: this.spreadsheetId,
+          range: `${sheetName}!A1`,
+          valueInputOption: 'RAW',
+          requestBody: { values: [columns] },
+        }),
+      );
+      this.invalidate(sheetName);
+    }
+  }
+
+  async getXAccounts(): Promise<XAccountRecord[]> {
+    await this.ensureXAccountsSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.xAccounts);
+    return rows
+      .filter((row) => row.values.lang_code === 'ja' || row.values.lang_code === 'en')
+      .map((row) => ({
+        lang_code: row.values.lang_code as 'ja' | 'en',
+        x_user_id: row.values.x_user_id || undefined,
+        username: row.values.username || undefined,
+        access_token: row.values.access_token || undefined,
+        refresh_token: row.values.refresh_token || undefined,
+        expires_at: row.values.expires_at || undefined,
+        oauth_state: row.values.oauth_state || undefined,
+        code_verifier: row.values.code_verifier || undefined,
+        updated_at: row.values.updated_at || undefined,
+      }));
+  }
+
+  async getXAccount(lang: 'ja' | 'en'): Promise<XAccountRecord | null> {
+    const accounts = await this.getXAccounts();
+    return accounts.find((acc) => acc.lang_code === lang) ?? null;
+  }
+
+  async upsertXAccount(
+    lang: 'ja' | 'en',
+    patch: Partial<Omit<XAccountRecord, 'lang_code' | 'updated_at'>>,
+  ): Promise<void> {
+    await this.ensureXAccountsSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.xAccounts);
+    const existing = rows.find((row) => row.values.lang_code === lang);
+    const now = new Date().toISOString();
+    if (existing) {
+      const updates: Record<string, string> = { updated_at: now };
+      for (const [k, v] of Object.entries(patch)) {
+        if (v !== undefined) updates[k] = v;
+      }
+      await this.patchRow(SHEET_NAMES.xAccounts, existing.rowNumber, updates);
+    } else {
+      await this.appendRow(SHEET_NAMES.xAccounts, {
+        lang_code: lang,
+        x_user_id: patch.x_user_id ?? '',
+        username: patch.username ?? '',
+        access_token: patch.access_token ?? '',
+        refresh_token: patch.refresh_token ?? '',
+        expires_at: patch.expires_at ?? '',
+        oauth_state: patch.oauth_state ?? '',
+        code_verifier: patch.code_verifier ?? '',
+        updated_at: now,
+      });
     }
   }
 

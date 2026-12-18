@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 import { sendAlert } from '@/lib/alert';
 import { isCronAuthorized } from '@/lib/auth';
 import { optionalEnv } from '@/lib/env';
-import { GoogleSheetsService } from '@/services/sheets';
-import { X_LANGUAGES, xCredentialsFor, XLanguage, XService } from '@/services/x';
+import { xClientCredentials } from '@/lib/x-oauth';
+import { GoogleSheetsService, XAccountRecord } from '@/services/sheets';
+import { refreshXToken, X_LANGUAGES, XLanguage, XService } from '@/services/x';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -12,6 +13,7 @@ const DEFAULT_FEED_URL = 'https://www.libertas-jyotish.com/api/newsletter?feed=1
 const MAX_ATTEMPTS = 3;
 const RUN_BUDGET_MS = 220_000;
 const FEED_TIMEOUT_MS = 15_000;
+const TOKEN_REFRESH_BUFFER_MS = 5 * 60_000;
 
 interface FeedXItem {
   imageUrl: string;
@@ -35,6 +37,29 @@ interface FeedResponse {
   issues: FeedIssue[];
 }
 
+async function resolveAccessToken(
+  sheets: GoogleSheetsService,
+  account: XAccountRecord,
+): Promise<string> {
+  const expiresMs = account.expires_at ? Date.parse(account.expires_at) : 0;
+  if (account.access_token && Number.isFinite(expiresMs) && expiresMs - Date.now() > TOKEN_REFRESH_BUFFER_MS) {
+    return account.access_token;
+  }
+  if (!account.refresh_token) {
+    throw new Error(`X ${account.lang_code} account has no refresh_token; reconnect via /admin/x`);
+  }
+  const refreshed = await refreshXToken(account.refresh_token);
+  await sheets.upsertXAccount(account.lang_code, {
+    access_token: refreshed.accessToken,
+    refresh_token: refreshed.refreshToken,
+    expires_at: refreshed.expiresAt,
+  });
+  account.access_token = refreshed.accessToken;
+  account.refresh_token = refreshed.refreshToken;
+  account.expires_at = refreshed.expiresAt;
+  return refreshed.accessToken;
+}
+
 export async function GET(request: Request) {
   if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -45,14 +70,25 @@ export async function GET(request: Request) {
     return NextResponse.json({ status: 'Skipped', reason: 'x_dispatch_disabled' });
   }
 
-  const configuredLangs = X_LANGUAGES.filter((lang) => xCredentialsFor(lang) !== null);
-  if (configuredLangs.length === 0) {
-    return NextResponse.json({ status: 'Skipped', reason: 'x_credentials_not_configured' });
+  if (!xClientCredentials()) {
+    return NextResponse.json({ status: 'Skipped', reason: 'x_client_not_configured' });
   }
 
   const startedAt = Date.now();
-  const feedUrl = optionalEnv('NEWSLETTER_FEED_URL') ?? DEFAULT_FEED_URL;
+  const sheets = new GoogleSheetsService();
+  const accounts = await sheets.getXAccounts();
+  const accountMap = new Map(
+    accounts
+      .filter((acc) => acc.refresh_token && acc.x_user_id)
+      .map((acc) => [acc.lang_code, acc]),
+  );
 
+  const connectedLangs = X_LANGUAGES.filter((lang) => accountMap.has(lang));
+  if (connectedLangs.length === 0) {
+    return NextResponse.json({ status: 'Skipped', reason: 'no_x_accounts_connected' });
+  }
+
+  const feedUrl = optionalEnv('NEWSLETTER_FEED_URL') ?? DEFAULT_FEED_URL;
   let feed: FeedResponse;
   try {
     const res = await fetch(feedUrl, {
@@ -72,7 +108,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ status: 'No due newsletter issues', posted: 0, failed: 0 });
   }
 
-  const sheets = new GoogleSheetsService();
   const xService = new XService();
   const logs = await sheets.getXNewsletterLogs();
   const logMap = new Map(logs.map((entry) => [`${entry.issue_id}|${entry.lang_code}`, entry]));
@@ -83,7 +118,7 @@ export async function GET(request: Request) {
   const gaveUp: string[] = [];
 
   for (const issue of issues) {
-    for (const lang of configuredLangs) {
+    for (const lang of connectedLangs) {
       if (Date.now() - startedAt > RUN_BUDGET_MS) {
         return NextResponse.json({
           status: 'Stopped at time budget',
@@ -105,15 +140,16 @@ export async function GET(request: Request) {
         continue;
       }
 
-      const creds = xCredentialsFor(lang);
-      if (!creds) {
+      const account = accountMap.get(lang);
+      if (!account) {
         skipped += 1;
         continue;
       }
 
       const nextAttempts = prevAttempts + 1;
       try {
-        const result = await xService.publishThread(creds, {
+        const accessToken = await resolveAccessToken(sheets, account);
+        const result = await xService.publishThread(accessToken, {
           imageUrl: item.x.imageUrl,
           posts: item.x.posts,
         });
