@@ -7,7 +7,7 @@ const MEDIA_UPLOAD_URL = 'https://api.x.com/2/media/upload';
 const TWEETS_URL = 'https://api.x.com/2/tweets';
 const FETCH_TIMEOUT_MS = 20_000;
 
-export const X_SCOPES = 'tweet.read tweet.write users.read media.write offline.access';
+export const X_SCOPES = 'tweet.read tweet.write users.read offline.access';
 
 export type XLanguage = 'ja' | 'en';
 export const X_LANGUAGES: readonly XLanguage[] = ['ja', 'en'];
@@ -197,13 +197,19 @@ export class XService {
     return payload.data.id;
   }
 
-  /** Publishes an image tweet followed by self-reply thread posts. */
+  /** Publishes an image tweet (falling back to text-only if media upload is forbidden) followed by self-reply thread posts. */
   async publishThread(
     accessToken: string,
     params: { imageUrl: string; posts: string[] },
   ): Promise<{ tweetIds: string[]; replyError?: string }> {
     if (params.posts.length === 0) throw new Error('X thread has no posts');
-    const mediaId = await this.uploadMedia(accessToken, params.imageUrl);
+    let mediaId: string | undefined;
+    try {
+      mediaId = await this.uploadMedia(accessToken, params.imageUrl);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      console.warn(`[XService] Media upload skipped, falling back to text thread: ${msg}`);
+    }
     const firstId = await this.postTweet(accessToken, { text: params.posts[0], mediaId });
     const tweetIds = [firstId];
     let prevId = firstId;
