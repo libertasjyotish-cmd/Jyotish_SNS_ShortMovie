@@ -4,6 +4,7 @@ import { isCronAuthorized } from '@/lib/auth';
 import { isDispatchEnabled, isDispatchEnabledFor, isPlatformPaused } from '@/lib/dispatch-gate';
 import { optionalEnv } from '@/lib/env';
 import { LANGUAGES, Language } from '@/lib/languages';
+import { buildNewsletterCardUrl } from '@/lib/newsletter-card';
 import { GoogleSheetsService } from '@/services/sheets';
 import { ThreadsService } from '@/services/threads';
 
@@ -181,10 +182,15 @@ export async function GET(request: Request) {
 
       const nextAttempts = prevAttempts + 1;
       try {
+        const cardImageUrl = buildNewsletterCardUrl({
+          bgImageUrl: item.imageUrl,
+          postText: item.postText,
+          lang,
+        });
         const result = await threads.publishImagePost({
           channel,
           text: buildSingleThreadsPost(item.postText, item.replyText, lang, issue.kind),
-          imageUrl: item.imageUrl,
+          imageUrl: cardImageUrl,
         });
         await sheets.recordThreadsNewsletterLog({
           issue_id: issue.id,
