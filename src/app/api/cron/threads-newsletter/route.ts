@@ -44,17 +44,22 @@ function isChannelPaused(pausedUntil?: string): boolean {
   return Number.isFinite(ts) && ts > Date.now();
 }
 
-function extractLinkBlock(replyText: string): string {
+function extractLinkBlock(replyText: string, lang: Language, kind: 'tuesday' | 'weekly'): string {
   const trimmed = replyText.trim();
-  if (!trimmed) return '';
-  const lines = trimmed.split('\n');
+  const lines = trimmed ? trimmed.split('\n') : [];
   const startIdx = lines.findIndex((line) => line.startsWith('▸') || /^https?:\/\//.test(line.trim()));
-  if (startIdx < 0) return '';
-  return lines
-    .slice(startIdx)
+  const cleaned = (startIdx >= 0 ? lines.slice(startIdx) : [])
     .map((line) => line.trim())
     .filter(Boolean)
-    .join('\n');
+    .map((line) => (/^https?:\/\//.test(line) ? line.replace(/…+$/, '') : line));
+
+  const urls = cleaned.filter((line) => /^https?:\/\//.test(line));
+  const chartUrl = `https://www.libertas-jyotish.com/${lang}/?utm_source=threads&utm_medium=social&utm_campaign=newsletter_${kind}`;
+  const hasChartUrl = urls.some((u) => u.includes(`/${lang}/?`));
+  if (!hasChartUrl) {
+    cleaned.push(chartUrl);
+  }
+  return cleaned.join('\n');
 }
 
 function trimBodyToLimit(body: string, maxLen: number): string {
@@ -72,9 +77,14 @@ function trimBodyToLimit(body: string, maxLen: number): string {
  * so self-replies return 403. Fold the product + chart links directly into the 500-char
  * main post while preserving every URL intact.
  */
-function buildSingleThreadsPost(postText: string, replyText?: string): string {
+function buildSingleThreadsPost(
+  postText: string,
+  replyText: string | undefined,
+  lang: Language,
+  kind: 'tuesday' | 'weekly',
+): string {
   const body = postText.trim();
-  const linkBlock = extractLinkBlock(replyText ?? '');
+  const linkBlock = extractLinkBlock(replyText ?? '', lang, kind);
   if (!linkBlock) return trimBodyToLimit(body, THREADS_MAX_CHARS);
   const combined = `${body}\n\n${linkBlock}`;
   if (combined.length <= THREADS_MAX_CHARS) return combined;
@@ -173,7 +183,7 @@ export async function GET(request: Request) {
       try {
         const result = await threads.publishImagePost({
           channel,
-          text: buildSingleThreadsPost(item.postText, item.replyText),
+          text: buildSingleThreadsPost(item.postText, item.replyText, lang, issue.kind),
           imageUrl: item.imageUrl,
         });
         await sheets.recordThreadsNewsletterLog({
