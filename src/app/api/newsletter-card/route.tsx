@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { ImageResponse } from 'next/og';
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { verifyNewsletterCardSignature } from '@/lib/newsletter-card';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -80,11 +81,26 @@ function StarIcon({ size = 20, color = '#e8c66a' }: { size?: number; color?: str
 
 export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams;
-  const lang = (params.get('lang') ?? 'ja').slice(0, 5).toLowerCase();
-  const kicker = sanitizeCardText((params.get('kicker') ?? 'LIBERTAS JYOTISH').slice(0, 80));
-  const title = sanitizeCardText((params.get('title') ?? 'Libertas Jyotish').slice(0, 90));
-  const hook = sanitizeCardText((params.get('hook') ?? '').slice(0, 120));
-  const bgUrl = safeBgUrl(params.get('bg'));
+  const rawLang = params.get('lang') ?? 'ja';
+  const rawBg = params.get('bg') ?? '';
+  const rawKicker = params.get('kicker') ?? '';
+  const rawTitle = params.get('title') ?? '';
+  const rawHook = params.get('hook') ?? '';
+
+  if (
+    !verifyNewsletterCardSignature(
+      { bg: rawBg, kicker: rawKicker, title: rawTitle, hook: rawHook, lang: rawLang },
+      params.get('sig'),
+    )
+  ) {
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 403 });
+  }
+
+  const lang = rawLang.slice(0, 5).toLowerCase();
+  const kicker = sanitizeCardText((rawKicker || 'LIBERTAS JYOTISH').slice(0, 80));
+  const title = sanitizeCardText((rawTitle || 'Libertas Jyotish').slice(0, 90));
+  const hook = sanitizeCardText(rawHook.slice(0, 120));
+  const bgUrl = safeBgUrl(rawBg || null);
   const isRtl = lang === 'ar';
 
   const brandFooter = 'LIBERTAS JYOTISH';
@@ -96,8 +112,8 @@ export async function GET(req: NextRequest) {
     fetchBgDataUri(bgUrl),
   ]);
 
-  const titleFontSize = title.length > 42 ? 52 : title.length > 26 ? 60 : 68;
-  const hookFontSize = hook.length > 64 ? 32 : 38;
+  const titleFontSize = title.length > 38 ? 54 : title.length > 24 ? 60 : 68;
+  const hookFontSize = hook.length > 52 ? 38 : 44;
 
   const response = new ImageResponse(
     (
@@ -106,92 +122,84 @@ export async function GET(req: NextRequest) {
           width: '100%',
           height: '100%',
           display: 'flex',
-          position: 'relative',
-          backgroundColor: '#1b2b5e',
-          color: '#ffffff',
+          backgroundColor: '#f6efe0',
+          color: '#1c2238',
           fontFamily: font ? `"${font.name}", sans-serif` : 'sans-serif',
-          overflow: 'hidden',
         }}
       >
-        {bgDataUri ? (
-          <img
-            src={bgDataUri}
-            alt=""
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              opacity: 0.78,
-            }}
-          />
-        ) : null}
-
         <div
           style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'linear-gradient(180deg, rgba(28,50,115,0.28) 0%, rgba(28,50,115,0.22) 45%, rgba(24,42,98,0.68) 78%, rgba(22,38,88,0.86) 100%)',
-          }}
-        />
-
-        <div
-          style={{
-            position: 'relative',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             width: '1144px',
             height: '1144px',
-            padding: '56px',
-            border: '2px solid rgba(250, 218, 128, 0.75)',
             margin: '28px',
+            padding: '44px 52px 38px 52px',
+            border: '2px solid #c9a45c',
+            backgroundColor: '#fbf7ee',
             direction: isRtl ? 'rtl' : 'ltr',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '12px',
+                gap: '10px',
                 padding: '12px 28px',
                 borderRadius: '999px',
-                backgroundColor: 'rgba(250, 220, 130, 0.96)',
-                color: '#172756',
-                fontSize: '26px',
+                backgroundColor: '#1f2b4d',
+                color: '#f7e5b4',
+                fontSize: '28px',
                 fontWeight: 700,
                 letterSpacing: '0.03em',
-                boxShadow: '0 6px 20px rgba(18, 32, 74, 0.35)',
               }}
             >
-              <StarIcon size={22} color="#172756" />
+              <StarIcon size={22} color="#f0c869" />
               <span>{kicker}</span>
             </div>
           </div>
+
+          {bgDataUri ? (
+            <div
+              style={{
+                display: 'flex',
+                width: '100%',
+                height: '440px',
+                marginTop: '24px',
+                borderRadius: '20px',
+                overflow: 'hidden',
+                border: '1.5px solid #d7c39a',
+              }}
+            >
+              <img
+                src={bgDataUri}
+                alt=""
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                }}
+              />
+            </div>
+          ) : null}
 
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '22px',
-              marginTop: 'auto',
-              marginBottom: '36px',
-              padding: '32px 36px',
-              borderRadius: '24px',
-              backgroundColor: 'rgba(26, 46, 104, 0.78)',
-              border: '1.5px solid rgba(250, 220, 130, 0.58)',
+              gap: '24px',
+              marginTop: '36px',
+              marginBottom: 'auto',
             }}
           >
             <div
               style={{
                 fontSize: `${titleFontSize}px`,
                 fontWeight: 700,
-                lineHeight: 1.25,
-                color: '#ffffff',
-                textShadow: '0 2px 12px rgba(0, 0, 0, 0.5)',
+                lineHeight: 1.26,
+                color: '#111827',
               }}
             >
               {title}
@@ -199,10 +207,10 @@ export async function GET(req: NextRequest) {
 
             <div
               style={{
-                width: '96px',
-                height: '5px',
+                width: '104px',
+                height: '6px',
                 borderRadius: '4px',
-                backgroundColor: '#f8d676',
+                backgroundColor: '#b8862b',
               }}
             />
 
@@ -212,7 +220,7 @@ export async function GET(req: NextRequest) {
                   fontSize: `${hookFontSize}px`,
                   fontWeight: 700,
                   lineHeight: 1.42,
-                  color: '#fff6dc',
+                  color: '#2d251b',
                 }}
               >
                 {hook}
@@ -225,19 +233,20 @@ export async function GET(req: NextRequest) {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              borderTop: '1px solid rgba(248, 214, 118, 0.45)',
+              borderTop: '1.5px solid #dfd0b0',
               paddingTop: '20px',
-              fontSize: '24px',
+              marginTop: '20px',
+              fontSize: '26px',
               fontWeight: 700,
-              color: '#f8d676',
+              color: '#8f651d',
               letterSpacing: '0.08em',
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <StarIcon size={20} color="#f8d676" />
+              <StarIcon size={19} color="#b8862b" />
               <span>{brandFooter}</span>
             </span>
-            <span style={{ color: '#fff6dc', letterSpacing: '0.02em' }}>
+            <span style={{ color: '#6b5e4c', letterSpacing: '0.02em' }}>
               {siteFooter}
             </span>
           </div>

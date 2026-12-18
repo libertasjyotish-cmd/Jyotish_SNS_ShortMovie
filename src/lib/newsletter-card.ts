@@ -1,6 +1,33 @@
+import { createHmac, timingSafeEqual } from 'crypto';
 import { optionalEnv } from '@/lib/env';
 
 const DEFAULT_BASE_URL = 'https://jyotish-sns-short-movie.vercel.app';
+
+export function signNewsletterCardParams(params: {
+  bg: string;
+  kicker: string;
+  title: string;
+  hook: string;
+  lang: string;
+}): string | null {
+  const secret = optionalEnv('CRON_SECRET');
+  if (!secret) return null;
+  const payload = `${params.lang}|${params.bg}|${params.kicker}|${params.title}|${params.hook}`;
+  return createHmac('sha256', secret).update(payload).digest('base64url').slice(0, 32);
+}
+
+export function verifyNewsletterCardSignature(
+  params: { bg: string; kicker: string; title: string; hook: string; lang: string },
+  sig: string | null,
+): boolean {
+  const expected = signNewsletterCardParams(params);
+  if (!expected) return true;
+  if (!sig) return false;
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
 
 export interface NewsletterCardCopy {
   kicker: string;
@@ -45,21 +72,26 @@ export function parseNewsletterCardCopy(postText?: string): NewsletterCardCopy |
   return { kicker, title, hook };
 }
 
-/** Builds a public PNG card URL rendered by /api/newsletter-card; falls back to raw imageUrl if copy is missing. */
+/** Builds a signed public PNG card URL rendered by /api/newsletter-card; falls back to raw imageUrl for Arabic or missing copy. */
 export function buildNewsletterCardUrl(params: {
   bgImageUrl: string;
   postText?: string;
   lang: string;
 }): string {
+  // Satori (next/og) does not reliably shape Arabic ligatures; keep raw illustration for ar.
+  if (params.lang === 'ar') return params.bgImageUrl;
   const copy = parseNewsletterCardCopy(params.postText);
   if (!copy || !copy.title) return params.bgImageUrl;
   const base = (optionalEnv('PUBLIC_BASE_URL') ?? DEFAULT_BASE_URL).replace(/\/$/, '');
-  const query = new URLSearchParams({
+  const fields = {
     bg: params.bgImageUrl,
     kicker: copy.kicker,
     title: copy.title,
     hook: copy.hook,
     lang: params.lang,
-  });
+  };
+  const query = new URLSearchParams(fields);
+  const sig = signNewsletterCardParams(fields);
+  if (sig) query.set('sig', sig);
   return `${base}/api/newsletter-card?${query.toString()}`;
 }
