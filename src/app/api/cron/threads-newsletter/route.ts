@@ -36,10 +36,51 @@ interface FeedResponse {
   issues: FeedIssue[];
 }
 
+const THREADS_MAX_CHARS = 500;
+
 function isChannelPaused(pausedUntil?: string): boolean {
   if (!pausedUntil) return false;
   const ts = Date.parse(pausedUntil);
   return Number.isFinite(ts) && ts > Date.now();
+}
+
+function extractLinkBlock(replyText: string): string {
+  const trimmed = replyText.trim();
+  if (!trimmed) return '';
+  const lines = trimmed.split('\n');
+  const startIdx = lines.findIndex((line) => line.startsWith('▸') || /^https?:\/\//.test(line.trim()));
+  if (startIdx < 0) return '';
+  return lines
+    .slice(startIdx)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+function trimBodyToLimit(body: string, maxLen: number): string {
+  if (body.length <= maxLen) return body;
+  if (maxLen <= 1) return body.slice(0, Math.max(0, maxLen));
+  const slice = body.slice(0, maxLen - 1).trimEnd();
+  const lastSpace = slice.lastIndexOf(' ');
+  const lastNewline = slice.lastIndexOf('\n');
+  const cut = Math.max(lastNewline, lastSpace > maxLen * 0.65 ? lastSpace : -1);
+  return `${(cut > 0 ? slice.slice(0, cut) : slice).trimEnd()}…`;
+}
+
+/**
+ * Threads tokens currently carry threads_content_publish (not threads_manage_replies),
+ * so self-replies return 403. Fold the product + chart links directly into the 500-char
+ * main post while preserving every URL intact.
+ */
+function buildSingleThreadsPost(postText: string, replyText?: string): string {
+  const body = postText.trim();
+  const linkBlock = extractLinkBlock(replyText ?? '');
+  if (!linkBlock) return trimBodyToLimit(body, THREADS_MAX_CHARS);
+  const combined = `${body}\n\n${linkBlock}`;
+  if (combined.length <= THREADS_MAX_CHARS) return combined;
+  const maxBody = THREADS_MAX_CHARS - linkBlock.length - 2;
+  if (maxBody <= 20) return linkBlock.slice(0, THREADS_MAX_CHARS);
+  return `${trimBodyToLimit(body, maxBody)}\n\n${linkBlock}`;
 }
 
 export async function GET(request: Request) {
@@ -132,9 +173,8 @@ export async function GET(request: Request) {
       try {
         const result = await threads.publishImagePost({
           channel,
-          text: item.postText,
+          text: buildSingleThreadsPost(item.postText, item.replyText),
           imageUrl: item.imageUrl,
-          replyText: item.replyText,
         });
         await sheets.recordThreadsNewsletterLog({
           issue_id: issue.id,
