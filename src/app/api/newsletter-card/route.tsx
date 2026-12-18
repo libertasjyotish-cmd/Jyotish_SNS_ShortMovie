@@ -107,7 +107,7 @@ export async function GET(req: NextRequest) {
           height: '100%',
           display: 'flex',
           position: 'relative',
-          backgroundColor: '#0b0e1e',
+          backgroundColor: '#1b2b5e',
           color: '#ffffff',
           fontFamily: font ? `"${font.name}", sans-serif` : 'sans-serif',
           overflow: 'hidden',
@@ -123,7 +123,7 @@ export async function GET(req: NextRequest) {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              opacity: 0.58,
+              opacity: 0.78,
             }}
           />
         ) : null}
@@ -133,7 +133,7 @@ export async function GET(req: NextRequest) {
             position: 'absolute',
             inset: 0,
             background:
-              'linear-gradient(180deg, rgba(8,10,24,0.42) 0%, rgba(8,10,24,0.68) 45%, rgba(8,10,24,0.92) 100%)',
+              'linear-gradient(180deg, rgba(28,50,115,0.28) 0%, rgba(28,50,115,0.22) 45%, rgba(24,42,98,0.68) 78%, rgba(22,38,88,0.86) 100%)',
           }}
         />
 
@@ -145,8 +145,8 @@ export async function GET(req: NextRequest) {
             justifyContent: 'space-between',
             width: '1144px',
             height: '1144px',
-            padding: '64px',
-            border: '2px solid rgba(212, 175, 55, 0.45)',
+            padding: '56px',
+            border: '2px solid rgba(250, 218, 128, 0.75)',
             margin: '28px',
             direction: isRtl ? 'rtl' : 'ltr',
           }}
@@ -157,17 +157,17 @@ export async function GET(req: NextRequest) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
-                padding: '12px 26px',
+                padding: '12px 28px',
                 borderRadius: '999px',
-                backgroundColor: 'rgba(13, 17, 38, 0.78)',
-                border: '1.5px solid rgba(232, 198, 106, 0.72)',
-                color: '#f3d98b',
+                backgroundColor: 'rgba(250, 220, 130, 0.96)',
+                color: '#172756',
                 fontSize: '26px',
                 fontWeight: 700,
                 letterSpacing: '0.03em',
+                boxShadow: '0 6px 20px rgba(18, 32, 74, 0.35)',
               }}
             >
-              <StarIcon size={22} color="#f3d98b" />
+              <StarIcon size={22} color="#172756" />
               <span>{kicker}</span>
             </div>
           </div>
@@ -176,18 +176,22 @@ export async function GET(req: NextRequest) {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '28px',
+              gap: '22px',
               marginTop: 'auto',
-              marginBottom: '48px',
+              marginBottom: '36px',
+              padding: '32px 36px',
+              borderRadius: '24px',
+              backgroundColor: 'rgba(26, 46, 104, 0.78)',
+              border: '1.5px solid rgba(250, 220, 130, 0.58)',
             }}
           >
             <div
               style={{
                 fontSize: `${titleFontSize}px`,
                 fontWeight: 700,
-                lineHeight: 1.28,
+                lineHeight: 1.25,
                 color: '#ffffff',
-                textShadow: '0 4px 24px rgba(0, 0, 0, 0.65)',
+                textShadow: '0 2px 12px rgba(0, 0, 0, 0.5)',
               }}
             >
               {title}
@@ -198,7 +202,7 @@ export async function GET(req: NextRequest) {
                 width: '96px',
                 height: '5px',
                 borderRadius: '4px',
-                backgroundColor: '#e8c66a',
+                backgroundColor: '#f8d676',
               }}
             />
 
@@ -207,9 +211,8 @@ export async function GET(req: NextRequest) {
                 style={{
                   fontSize: `${hookFontSize}px`,
                   fontWeight: 700,
-                  lineHeight: 1.45,
-                  color: '#f5eedb',
-                  textShadow: '0 2px 16px rgba(0, 0, 0, 0.65)',
+                  lineHeight: 1.42,
+                  color: '#fff6dc',
                 }}
               >
                 {hook}
@@ -222,19 +225,19 @@ export async function GET(req: NextRequest) {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              borderTop: '1px solid rgba(232, 198, 106, 0.35)',
-              paddingTop: '24px',
+              borderTop: '1px solid rgba(248, 214, 118, 0.45)',
+              paddingTop: '20px',
               fontSize: '24px',
               fontWeight: 700,
-              color: '#e8c66a',
+              color: '#f8d676',
               letterSpacing: '0.08em',
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <StarIcon size={20} color="#e8c66a" />
+              <StarIcon size={20} color="#f8d676" />
               <span>{brandFooter}</span>
             </span>
-            <span style={{ color: 'rgba(245, 238, 219, 0.85)', letterSpacing: '0.02em' }}>
+            <span style={{ color: '#fff6dc', letterSpacing: '0.02em' }}>
               {siteFooter}
             </span>
           </div>
