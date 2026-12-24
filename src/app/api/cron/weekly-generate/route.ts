@@ -153,6 +153,7 @@ export async function GET(request: Request) {
       );
       await sheetsService.requeueScripts(
         stale.map((task) => ({ taskId: task.task_id, attempts: task.script_attempts ?? 0 })),
+        { resetRenderAttempts: true },
       );
       rebuilt = stale.length;
       params.delete('rebuild');
