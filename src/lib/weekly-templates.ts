@@ -14,6 +14,7 @@ import { ID } from '@/lib/weekly-template-id';
 import { AR } from '@/lib/weekly-template-ar';
 import { FR } from '@/lib/weekly-template-fr';
 import { DE } from '@/lib/weekly-template-de';
+import { specialWeeklyWorry } from '@/lib/weekly-special';
 import type { Language } from '@/services/sheets';
 
 type Builder = typeof buildWeeklyTemplateJa;
@@ -45,13 +46,15 @@ export function buildWeeklyFromTemplate(
   moonSign: string,
   spokenPeriod: string,
   weekNumber: number,
+  weekId?: string,
 ): TemplateScript | null {
   const build = WEEKLY_TEMPLATES[language];
   const moon = asSign(moonSign);
   if (!build || !moon) return null;
   const used = new Set<string>();
   for (const sign of SIGNS) {
-    const script = build(reference, sign, spokenPeriod, weekNumber, used);
+    const override = specialWeeklyWorry(language, weekId, sign);
+    const script = build(reference, sign, spokenPeriod, weekNumber, used, override);
     if (sign === moon) return script;
   }
   return null;

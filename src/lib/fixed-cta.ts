@@ -1,4 +1,5 @@
 import { Language } from '@/services/sheets';
+import { specialWeeklyCta } from '@/lib/weekly-special';
 
 /**
  * The spoken close of every video, identical for all topics and signs. It is written by hand and
@@ -23,4 +24,8 @@ export const FIXED_CTA: Record<Language, string> = {
 
 export function fixedCta(language: Language): string {
   return FIXED_CTA[language];
+}
+
+export function weeklyCta(language: Language, weekId?: string): string {
+  return specialWeeklyCta(language, weekId) ?? FIXED_CTA[language];
 }

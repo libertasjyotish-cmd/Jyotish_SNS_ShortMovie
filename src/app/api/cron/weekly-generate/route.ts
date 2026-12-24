@@ -11,7 +11,7 @@ import { buildEvergreenTemplateId } from '@/lib/evergreen-template-id';
 import { buildEvergreenTemplateFr } from '@/lib/evergreen-template-fr';
 import { buildEvergreenTemplateDe } from '@/lib/evergreen-template-de';
 import { buildEvergreenTemplateAr } from '@/lib/evergreen-template-ar';
-import { fixedCta } from '@/lib/fixed-cta';
+import { weeklyCta } from '@/lib/fixed-cta';
 import { parseSignThemeId, SignThemeSeries } from '@/lib/sign-themes';
 import { WEEKLY_TEMPLATE_HASHTAGS, buildWeeklyFromTemplate } from '@/lib/weekly-templates';
 import { weekPeriodSpoken } from '@/lib/period';
@@ -56,6 +56,7 @@ async function buildScript(
       task.zodiac_sign ?? '',
       weekPeriodSpoken(task.week_id, task.lang_code) ?? '',
       Number(/W(\d+)/.exec(task.week_id)?.[1] ?? 0),
+      task.week_id,
     );
     if (!built) {
       throw new Error(`No template placement for ${task.zodiac_sign} in ${task.week_id}`);
@@ -137,15 +138,15 @@ export async function GET(request: Request) {
       (langFilter.length === 0 || langFilter.includes(task.lang_code)) &&
       (taskFilter.length === 0 || taskFilter.includes(task.task_id));
     let rebuilt = 0;
-    if (params.get('rebuild') === 'templates') {
-      // Unposted Mon–Wed per-sign slots whose stored text predates the fixed templates are put
-      // back in the queue once, together with their render, and rebuilt from the template below.
+    if (params.get('rebuild') === 'templates' || params.get('rebuild') === 'weekly') {
+      const rebuildMode = params.get('rebuild');
       const now = Date.now();
       const stale = (await sheetsService.getAllQueueTasks()).filter(
         (task) =>
           matches(task) &&
-          task.target_type === 'Theme' &&
-          Boolean(parseSignThemeId(task.theme_id ?? '')) &&
+          (rebuildMode === 'weekly'
+            ? task.target_type === 'Zodiac_Sign'
+            : task.target_type === 'Theme' && Boolean(parseSignThemeId(task.theme_id ?? ''))) &&
           (task.post_status || 'Pending') === 'Pending' &&
           task.render_status_30s !== 'Rendering' &&
           Date.parse(task.scheduled_post_time) > now,
@@ -181,7 +182,7 @@ export async function GET(request: Request) {
           // everything else speaks the shared one.
           const closing = isFixedScript
             ? evergreenClosing(task.theme_id ?? '', task.lang_code, built.data.script_30s.cta_text)
-            : fixedCta(task.lang_code);
+            : weeklyCta(task.lang_code, task.week_id);
           const candidate: ScriptData = {
             ...built.data,
             script_30s: { ...built.data.script_30s, cta_text: closing },
