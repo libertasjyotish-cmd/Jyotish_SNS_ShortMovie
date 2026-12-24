@@ -45,6 +45,7 @@ export function buildFromPack(pack: LanguagePack) {
     spokenPeriod: string,
     weekNumber: number,
     used: Set<string> = new Set(),
+    overrideWorry?: Worry,
   ): TemplateScript | null => {
     const picked = pickWeekly(reference, moonSign, weekNumber, used);
     if (!picked) return null;
@@ -55,7 +56,7 @@ export function buildFromPack(pack: LanguagePack) {
       house,
       period: spokenPeriod,
       day: chosen.ingress ? parseDay(chosen.ingress.day) : null,
-      worry: pack.worries[house][picked.worry],
+      worry: overrideWorry ?? pack.worries[house][picked.worry],
     });
     return { hook_text: hook, body_script: body, planet: chosen.planet, house };
   };

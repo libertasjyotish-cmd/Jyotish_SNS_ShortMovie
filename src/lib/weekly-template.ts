@@ -205,6 +205,7 @@ export function buildWeeklyTemplateJa(
   weekNumber: number,
   /** Worries already used this week, so two signs never ask the same question. */
   used: Set<string> = new Set(),
+  overrideWorry?: [hook: string, reason: string, use: string],
 ): TemplateScript | null {
   const picked = pickWeekly(reference, moonSign, weekNumber, used);
   if (!picked) return null;
@@ -213,7 +214,10 @@ export function buildWeeklyTemplateJa(
   const node = chosen.planet === 'Rahu' || chosen.planet === 'Ketu';
   const day = chosen.ingress ? jaDay(chosen.ingress.day) : null;
   const field = JA_HOUSE_FIELD[house];
-  const worry = JA_WORRIES[house][picked.worry];
+  const baseWorry = JA_WORRIES[house][picked.worry];
+  const worry = overrideWorry
+    ? { hook: overrideWorry[0], reason: overrideWorry[1], use: overrideWorry[2] }
+    : baseWorry;
 
   const where = `インド占星術では、${spokenPeriod}、月星座の${JA_SIGN[moon]}から${chosen.house}ハウス目の${JA_SIGN[chosen.sign]}`;
   let opening: string;

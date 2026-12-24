@@ -8,12 +8,12 @@ import { buildTransitReference } from '@/lib/ephemeris';
 import { SIGNS } from '@/lib/placements';
 import { buildWeeklyTemplateJa, listJaWorries } from '@/lib/weekly-template';
 import { listEnWorries } from '@/lib/weekly-template-en';
-import { WEEKLY_PACKS, WEEKLY_TEMPLATES } from '@/lib/weekly-templates';
+import { WEEKLY_PACKS, WEEKLY_TEMPLATES, buildWeeklyFromTemplate } from '@/lib/weekly-templates';
 import { listPackWorries } from '@/lib/weekly-template-pack';
 import type { Language } from '@/services/sheets';
 import { lintScript } from '@/lib/script-lint';
 import { weekPeriodSpoken } from '@/lib/period';
-import { fixedCta } from '@/lib/fixed-cta';
+import { weeklyCta } from '@/lib/fixed-cta';
 import { zodiacName } from '@/lib/zodiac-names';
 
 async function main() {
@@ -29,15 +29,14 @@ async function main() {
   if (!transit) throw new Error(`no transit for ${week}`);
   const period = weekPeriodSpoken(week, lang) ?? '';
   const weekNumber = Number(/W(\d+)/.exec(week)?.[1] ?? 0);
-  const used = new Set<string>();
   for (const sign of SIGNS) {
-    const script = build(transit.transit_data, sign, period, weekNumber, used);
+    const script = buildWeeklyFromTemplate(lang, transit.transit_data, sign, period, weekNumber, week);
     if (!script) {
       console.log(`■${sign}: no placement`);
       continue;
     }
     const issues = lintScript(
-      { hook_text: script.hook_text, body_script: script.body_script, cta_text: fixedCta(lang) },
+      { hook_text: script.hook_text, body_script: script.body_script, cta_text: weeklyCta(lang, week) },
       lang,
       '30s',
       period,

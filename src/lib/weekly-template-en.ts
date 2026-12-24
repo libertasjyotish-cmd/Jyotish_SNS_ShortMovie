@@ -159,6 +159,7 @@ export function buildWeeklyTemplateEn(
   spokenPeriod: string,
   weekNumber: number,
   used: Set<string> = new Set(),
+  overrideWorry?: EnWorry,
 ): TemplateScript | null {
   const picked = pickWeekly(reference, moonSign, weekNumber, used);
   if (!picked) return null;
@@ -168,7 +169,7 @@ export function buildWeeklyTemplateEn(
   const node = chosen.planet === 'Rahu' || chosen.planet === 'Ketu';
   const day = chosen.ingress ? enDay(chosen.ingress.day) : null;
   const field = EN_HOUSE_FIELD[house];
-  const [hook, reason, use] = EN_WORRIES[house][picked.worry];
+  const [hook, reason, use] = overrideWorry ?? EN_WORRIES[house][picked.worry];
   const where = `${EN_SIGN[chosen.sign]}, your ${ordinal(chosen.house)} house from Moon sign ${EN_SIGN[moon]}`;
   const lead = `In Vedic astrology, from ${spokenPeriod},`;
 

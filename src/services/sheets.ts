@@ -940,9 +940,14 @@ export class GoogleSheetsService {
    * Puts failed generations back in the queue in one request, counting the attempt so a task
    * that keeps failing is eventually left alone instead of being retried forever.
    */
-  async requeueScripts(updates: { taskId: string; attempts: number }[]): Promise<void> {
+  async requeueScripts(
+    updates: { taskId: string; attempts: number }[],
+    options: { resetRenderAttempts?: boolean } = {},
+  ): Promise<void> {
     if (updates.length === 0) return;
-    await this.ensureColumns(SHEET_NAMES.contentQueue, [SCRIPT_ATTEMPTS_COLUMN]);
+    const cols = [SCRIPT_ATTEMPTS_COLUMN];
+    if (options.resetRenderAttempts) cols.push('render_attempts_30s');
+    await this.ensureColumns(SHEET_NAMES.contentQueue, cols);
     const patches = await Promise.all(
       updates.map(async ({ taskId, attempts }) => {
         const row = await this.findQueueRow(taskId);
@@ -955,6 +960,7 @@ export class GoogleSheetsService {
             // script: leaving it `Rendered` lets a dispatch publish the old video while the new
             // script is being written.
             render_status_30s: 'Pending',
+            ...(options.resetRenderAttempts ? { render_attempts_30s: '0' } : {}),
           },
         };
       }),
