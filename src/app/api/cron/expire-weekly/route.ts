@@ -15,6 +15,8 @@ export const maxDuration = 300;
 const MS_PER_DAY = 86_400_000;
 /** Threads allows 100 deletions per profile per 24h; one run stays far below it. */
 const MAX_TASKS_PER_RUN = 40;
+/** Flush retirements in small batches so a full run uses ~4 Sheets writes instead of 40. */
+const SAVE_BATCH_SIZE = 10;
 
 /**
  * Posts that failed before go behind untried ones, oldest failure first. Otherwise the same rows
@@ -79,41 +81,54 @@ export async function GET(request: Request) {
     let retired = 0;
     let pendingInstagram = 0;
 
-    for (const post of due) {
-      const notes: string[] = [];
-      for (const ref of post.refs) {
-        if (ref.retired) continue;
-        if (!isRetirable(ref.platform)) {
-          notes.push(`${ref.platform}:pending(${ref.post_id})`);
-          pendingInstagram += 1;
-          continue;
-        }
-        const failedBefore = Boolean(ref.retire_failed_at);
-        try {
-          await retire(post, ref);
-          ref.retired = true;
-          delete ref.retire_failed_at;
-          notes.push(`${ref.platform}:done`);
-          retired += 1;
-        } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown error';
-          if (isAlreadyTakenDown(ref.platform, message)) {
-            ref.retired = true;
-            delete ref.retire_failed_at;
-            notes.push(`${ref.platform}:gone`);
-            retired += 1;
+    const pendingSaves: { taskId: string; refs: PostedRef[]; note: string }[] = [];
+    const flushSaves = async () => {
+      if (pendingSaves.length === 0) return;
+      await sheetsService.saveRetirements(pendingSaves.splice(0));
+    };
+
+    try {
+      for (const post of due) {
+        const notes: string[] = [];
+        for (const ref of post.refs) {
+          if (ref.retired) continue;
+          if (!isRetirable(ref.platform)) {
+            notes.push(`${ref.platform}:pending(${ref.post_id})`);
+            pendingInstagram += 1;
             continue;
           }
-          ref.retire_failed_at = new Date().toISOString();
-          notes.push(`${ref.platform}:failed`);
-          failed += 1;
-          // A post that keeps failing (e.g. a token without the delete permission) is retried
-          // every day; alerting on each retry would repeat the same mail daily.
-          if (!failedBefore) failures.push(`${post.task.task_id} ${ref.platform}: ${message}`);
+          const failedBefore = Boolean(ref.retire_failed_at);
+          try {
+            await retire(post, ref);
+            ref.retired = true;
+            delete ref.retire_failed_at;
+            notes.push(`${ref.platform}:done`);
+            retired += 1;
+          } catch (error) {
+            const message = error instanceof Error ? error.message : 'Unknown error';
+            if (isAlreadyTakenDown(ref.platform, message)) {
+              ref.retired = true;
+              delete ref.retire_failed_at;
+              notes.push(`${ref.platform}:gone`);
+              retired += 1;
+              continue;
+            }
+            ref.retire_failed_at = new Date().toISOString();
+            notes.push(`${ref.platform}:failed`);
+            failed += 1;
+            // A post that keeps failing (e.g. a token without the delete permission) is retried
+            // every day; alerting on each retry would repeat the same mail daily.
+            if (!failedBefore) failures.push(`${post.task.task_id} ${ref.platform}: ${message}`);
+          }
+        }
+        // Platforms already taken down are remembered, so the next run only tries what is left.
+        pendingSaves.push({ taskId: post.task.task_id, refs: post.refs, note: notes.join(' ') });
+        if (pendingSaves.length >= SAVE_BATCH_SIZE) {
+          await flushSaves();
         }
       }
-      // Platforms already taken down are remembered, so the next run only tries what is left.
-      await sheetsService.saveRetirement(post.task.task_id, post.refs, notes.join(' '));
+    } finally {
+      await flushSaves();
     }
 
     if (failures.length > 0) {

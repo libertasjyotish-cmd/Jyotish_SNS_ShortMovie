@@ -343,17 +343,18 @@ function columnLetter(index: number): string {
 }
 
 /**
- * Sheets allows 60 writes per minute per user; a burst of finished renders reporting back at
- * once can exceed it, and losing a result to that would be worse than waiting.
+ * Sheets allows 60 reads and 60 writes per minute per user; a burst across concurrent crons or
+ * callbacks can exceed either limit, so both reads and writes back off across the 60s window.
  */
-async function withWriteRetry<T>(write: () => Promise<T>): Promise<T> {
+async function withQuotaRetry<T>(operation: () => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt += 1) {
     try {
-      return await write();
+      return await operation();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (attempt >= 3 || !/quota|rate limit|429/i.test(message)) throw error;
-      await new Promise((resolve) => setTimeout(resolve, attempt * 20_000));
+      const jitter = Math.floor(Math.random() * 3_000);
+      await new Promise((resolve) => setTimeout(resolve, attempt * 20_000 + jitter));
     }
   }
 }
@@ -396,11 +397,13 @@ export class GoogleSheetsService {
     const cached = this.tableCache.get(sheet);
     if (cached) return cached;
 
-    const response = await this.sheets.spreadsheets.values.get({
-      spreadsheetId: this.spreadsheetId,
-      range: sheet,
-      valueRenderOption: 'UNFORMATTED_VALUE',
-    });
+    const response = await withQuotaRetry(() =>
+      this.sheets.spreadsheets.values.get({
+        spreadsheetId: this.spreadsheetId,
+        range: sheet,
+        valueRenderOption: 'UNFORMATTED_VALUE',
+      }),
+    );
 
     const values = (response.data.values || []) as unknown[][];
     if (values.length === 0) {
@@ -431,10 +434,12 @@ export class GoogleSheetsService {
    * grid, so new headers need the grid widened before they can be written.
    */
   private async ensureGridWidth(sheet: SheetName, columnCount: number): Promise<void> {
-    const metadata = await this.sheets.spreadsheets.get({
-      spreadsheetId: this.spreadsheetId,
-      fields: 'sheets(properties(sheetId,title,gridProperties(columnCount)))',
-    });
+    const metadata = await withQuotaRetry(() =>
+      this.sheets.spreadsheets.get({
+        spreadsheetId: this.spreadsheetId,
+        fields: 'sheets(properties(sheetId,title,gridProperties(columnCount)))',
+      }),
+    );
     const properties = metadata.data.sheets?.find(
       (candidate) => candidate.properties?.title === sheet,
     )?.properties;
@@ -445,7 +450,7 @@ export class GoogleSheetsService {
     const current = properties.gridProperties?.columnCount ?? 0;
     if (current >= columnCount) return;
 
-    await withWriteRetry(() =>
+    await withQuotaRetry(() =>
       this.sheets.spreadsheets.batchUpdate({
         spreadsheetId: this.spreadsheetId,
         requestBody: {
@@ -470,7 +475,7 @@ export class GoogleSheetsService {
     if (missing.length === 0) return;
 
     await this.ensureGridWidth(sheet, headers.length + missing.length);
-    await withWriteRetry(() =>
+    await withQuotaRetry(() =>
       this.sheets.spreadsheets.values.update({
         spreadsheetId: this.spreadsheetId,
         range: `${sheet}!${columnLetter(headers.length)}1:${columnLetter(
@@ -492,7 +497,7 @@ export class GoogleSheetsService {
     if (records.length === 0) return;
 
     const { headers } = await this.loadTable(sheet);
-    await withWriteRetry(() =>
+    await withQuotaRetry(() =>
       this.sheets.spreadsheets.values.append({
         spreadsheetId: this.spreadsheetId,
         range: `${sheet}!A:${columnLetter(headers.length - 1)}`,
@@ -520,6 +525,7 @@ export class GoogleSheetsService {
     sheet: SheetName,
     patches: { rowNumber: number; patch: Record<string, string> }[],
   ): Promise<void> {
+    if (patches.length === 0) return;
     const table = await this.loadTable(sheet);
     const { headers } = table;
     const rowNumbers = ROW_KEYS[sheet]
@@ -544,13 +550,30 @@ export class GoogleSheetsService {
 
     if (data.length === 0) return;
 
-    await withWriteRetry(() =>
+    await withQuotaRetry(() =>
       this.sheets.spreadsheets.values.batchUpdate({
         spreadsheetId: this.spreadsheetId,
         requestBody: { valueInputOption: 'RAW', data },
       }),
     );
-    this.invalidate(sheet);
+
+    // Keep the cached table in sync when no rows shifted so loops of writes do not reload the sheet.
+    const shifted = patches.some(({ rowNumber }, index) => rowNumbers[index] !== rowNumber);
+    if (shifted) {
+      this.invalidate(sheet);
+      return;
+    }
+    const rowByNumber = new Map(table.rows.map((row) => [row.rowNumber, row]));
+    for (const { rowNumber, patch } of patches) {
+      const target = rowByNumber.get(rowNumber);
+      if (!target) {
+        this.invalidate(sheet);
+        return;
+      }
+      for (const [header, value] of Object.entries(patch)) {
+        target.values[header] = value;
+      }
+    }
   }
 
   /** The key of every row as it is in the sheet now, indexed by row number - 1. */
@@ -561,7 +584,7 @@ export class GoogleSheetsService {
       if (index === -1) throw new Error(`Column "${column}" not found in sheet "${sheet}"`);
       return `${sheet}!${columnLetter(index)}:${columnLetter(index)}`;
     });
-    const response = await withWriteRetry(() =>
+    const response = await withQuotaRetry(() =>
       this.sheets.spreadsheets.values.batchGet({
         spreadsheetId: this.spreadsheetId,
         ranges,
@@ -593,10 +616,12 @@ export class GoogleSheetsService {
   async deleteRowsByKey(sheet: SheetName, keys: Set<string>): Promise<number> {
     if (keys.size === 0) return 0;
     const { headers } = await this.loadTable(sheet);
-    const metadata = await this.sheets.spreadsheets.get({
-      spreadsheetId: this.spreadsheetId,
-      fields: 'sheets(properties(sheetId,title))',
-    });
+    const metadata = await withQuotaRetry(() =>
+      this.sheets.spreadsheets.get({
+        spreadsheetId: this.spreadsheetId,
+        fields: 'sheets(properties(sheetId,title))',
+      }),
+    );
     const sheetId = metadata.data.sheets?.find((c) => c.properties?.title === sheet)?.properties
       ?.sheetId;
     if (sheetId === undefined || sheetId === null) throw new Error(`Sheet "${sheet}" not found`);
@@ -621,7 +646,7 @@ export class GoogleSheetsService {
         range: { sheetId, dimension: 'ROWS', startIndex: start - 1, endIndex: end },
       },
     }));
-    await withWriteRetry(() =>
+    await withQuotaRetry(() =>
       this.sheets.spreadsheets.batchUpdate({
         spreadsheetId: this.spreadsheetId,
         requestBody: { requests },
@@ -1387,6 +1412,7 @@ export class GoogleSheetsService {
       [POST_CLAIM_COLUMN]: token,
     });
     await new Promise((resolve) => setTimeout(resolve, 3000));
+    this.invalidate(SHEET_NAMES.contentQueue);
     const row = await this.findQueueRow(taskId);
     if (row.values[POST_CLAIM_COLUMN] !== token) return null;
     if (!['Pending', 'Error'].includes(row.values.post_status || 'Pending')) return null;
@@ -1429,13 +1455,27 @@ export class GoogleSheetsService {
    * touching what it already did.
    */
   async saveRetirement(taskId: string, refs: PostedRef[], note: string): Promise<void> {
+    await this.saveRetirements([{ taskId, refs, note }]);
+  }
+
+  /** Batches retirement updates into one write so an expiry run stays far under Sheets quotas. */
+  async saveRetirements(
+    updates: { taskId: string; refs: PostedRef[]; note: string }[],
+  ): Promise<void> {
+    if (updates.length === 0) return;
     await this.ensureColumns(SHEET_NAMES.contentQueue, [POSTED_REFS_COLUMN, EXPIRED_AT_COLUMN]);
-    const row = await this.findQueueRow(taskId);
-    const patch: Record<string, string> = { [POSTED_REFS_COLUMN]: JSON.stringify(refs) };
-    if (refs.every((ref) => ref.retired)) {
-      patch[EXPIRED_AT_COLUMN] = `${new Date().toISOString()} ${note}`.trim();
-    }
-    await this.patchRow(SHEET_NAMES.contentQueue, row.rowNumber, patch);
+    const now = new Date().toISOString();
+    const patches = await Promise.all(
+      updates.map(async ({ taskId, refs, note }) => {
+        const row = await this.findQueueRow(taskId);
+        const patch: Record<string, string> = { [POSTED_REFS_COLUMN]: JSON.stringify(refs) };
+        if (refs.every((ref) => ref.retired)) {
+          patch[EXPIRED_AT_COLUMN] = `${now} ${note}`.trim();
+        }
+        return { rowNumber: row.rowNumber, patch };
+      }),
+    );
+    await this.patchRows(SHEET_NAMES.contentQueue, patches);
   }
 
   /**
@@ -1486,10 +1526,12 @@ export class GoogleSheetsService {
   }
 
   private async storiesSheetExists(): Promise<boolean> {
-    const metadata = await this.sheets.spreadsheets.get({
-      spreadsheetId: this.spreadsheetId,
-      fields: 'sheets(properties(title))',
-    });
+    const metadata = await withQuotaRetry(() =>
+      this.sheets.spreadsheets.get({
+        spreadsheetId: this.spreadsheetId,
+        fields: 'sheets(properties(title))',
+      }),
+    );
     return Boolean(
       metadata.data.sheets?.some((sheet) => sheet.properties?.title === SHEET_NAMES.stories),
     );
@@ -1498,7 +1540,7 @@ export class GoogleSheetsService {
   private async createStoriesSheet(): Promise<void> {
     if (!(await this.storiesSheetExists())) {
       try {
-        await withWriteRetry(() =>
+        await withQuotaRetry(() =>
           this.sheets.spreadsheets.batchUpdate({
             spreadsheetId: this.spreadsheetId,
             requestBody: {
@@ -1511,12 +1553,14 @@ export class GoogleSheetsService {
         if (!(await this.storiesSheetExists())) throw error;
       }
     }
-    const header = await this.sheets.spreadsheets.values.get({
-      spreadsheetId: this.spreadsheetId,
-      range: `${SHEET_NAMES.stories}!1:1`,
-    });
+    const header = await withQuotaRetry(() =>
+      this.sheets.spreadsheets.values.get({
+        spreadsheetId: this.spreadsheetId,
+        range: `${SHEET_NAMES.stories}!1:1`,
+      }),
+    );
     if (!header.data.values?.[0]?.length) {
-      await withWriteRetry(() =>
+      await withQuotaRetry(() =>
         this.sheets.spreadsheets.values.update({
           spreadsheetId: this.spreadsheetId,
           range: `${SHEET_NAMES.stories}!A1`,
@@ -1591,10 +1635,12 @@ export class GoogleSheetsService {
   }
 
   private async threadsNewsletterLogExists(): Promise<boolean> {
-    const metadata = await this.sheets.spreadsheets.get({
-      spreadsheetId: this.spreadsheetId,
-      fields: 'sheets(properties(title))',
-    });
+    const metadata = await withQuotaRetry(() =>
+      this.sheets.spreadsheets.get({
+        spreadsheetId: this.spreadsheetId,
+        fields: 'sheets(properties(title))',
+      }),
+    );
     return Boolean(
       metadata.data.sheets?.some(
         (sheet) => sheet.properties?.title === SHEET_NAMES.threadsNewsletterLog,
@@ -1605,7 +1651,7 @@ export class GoogleSheetsService {
   private async createThreadsNewsletterLogSheet(): Promise<void> {
     if (!(await this.threadsNewsletterLogExists())) {
       try {
-        await withWriteRetry(() =>
+        await withQuotaRetry(() =>
           this.sheets.spreadsheets.batchUpdate({
             spreadsheetId: this.spreadsheetId,
             requestBody: {
@@ -1617,12 +1663,14 @@ export class GoogleSheetsService {
         if (!(await this.threadsNewsletterLogExists())) throw error;
       }
     }
-    const header = await this.sheets.spreadsheets.values.get({
-      spreadsheetId: this.spreadsheetId,
-      range: `${SHEET_NAMES.threadsNewsletterLog}!1:1`,
-    });
+    const header = await withQuotaRetry(() =>
+      this.sheets.spreadsheets.values.get({
+        spreadsheetId: this.spreadsheetId,
+        range: `${SHEET_NAMES.threadsNewsletterLog}!1:1`,
+      }),
+    );
     if (!header.data.values?.[0]?.length) {
-      await withWriteRetry(() =>
+      await withQuotaRetry(() =>
         this.sheets.spreadsheets.values.update({
           spreadsheetId: this.spreadsheetId,
           range: `${SHEET_NAMES.threadsNewsletterLog}!A1`,
@@ -1688,15 +1736,17 @@ export class GoogleSheetsService {
 
   private async createNewsletterLogSheet(sheetName: SheetName): Promise<void> {
     const exists = async (): Promise<boolean> => {
-      const metadata = await this.sheets.spreadsheets.get({
-        spreadsheetId: this.spreadsheetId,
-        fields: 'sheets(properties(title))',
-      });
+      const metadata = await withQuotaRetry(() =>
+        this.sheets.spreadsheets.get({
+          spreadsheetId: this.spreadsheetId,
+          fields: 'sheets(properties(title))',
+        }),
+      );
       return Boolean(metadata.data.sheets?.some((sheet) => sheet.properties?.title === sheetName));
     };
     if (!(await exists())) {
       try {
-        await withWriteRetry(() =>
+        await withQuotaRetry(() =>
           this.sheets.spreadsheets.batchUpdate({
             spreadsheetId: this.spreadsheetId,
             requestBody: { requests: [{ addSheet: { properties: { title: sheetName } } }] },
@@ -1706,12 +1756,14 @@ export class GoogleSheetsService {
         if (!(await exists())) throw error;
       }
     }
-    const header = await this.sheets.spreadsheets.values.get({
-      spreadsheetId: this.spreadsheetId,
-      range: `${sheetName}!1:1`,
-    });
+    const header = await withQuotaRetry(() =>
+      this.sheets.spreadsheets.values.get({
+        spreadsheetId: this.spreadsheetId,
+        range: `${sheetName}!1:1`,
+      }),
+    );
     if (!header.data.values?.[0]?.length) {
-      await withWriteRetry(() =>
+      await withQuotaRetry(() =>
         this.sheets.spreadsheets.values.update({
           spreadsheetId: this.spreadsheetId,
           range: `${sheetName}!A1`,
@@ -1778,15 +1830,17 @@ export class GoogleSheetsService {
 
   private async createSheetWithHeader(sheetName: SheetName, columns: string[]): Promise<void> {
     const exists = async (): Promise<boolean> => {
-      const metadata = await this.sheets.spreadsheets.get({
-        spreadsheetId: this.spreadsheetId,
-        fields: 'sheets(properties(title))',
-      });
+      const metadata = await withQuotaRetry(() =>
+        this.sheets.spreadsheets.get({
+          spreadsheetId: this.spreadsheetId,
+          fields: 'sheets(properties(title))',
+        }),
+      );
       return Boolean(metadata.data.sheets?.some((sheet) => sheet.properties?.title === sheetName));
     };
     if (!(await exists())) {
       try {
-        await withWriteRetry(() =>
+        await withQuotaRetry(() =>
           this.sheets.spreadsheets.batchUpdate({
             spreadsheetId: this.spreadsheetId,
             requestBody: { requests: [{ addSheet: { properties: { title: sheetName } } }] },
@@ -1796,12 +1850,14 @@ export class GoogleSheetsService {
         if (!(await exists())) throw error;
       }
     }
-    const header = await this.sheets.spreadsheets.values.get({
-      spreadsheetId: this.spreadsheetId,
-      range: `${sheetName}!1:1`,
-    });
+    const header = await withQuotaRetry(() =>
+      this.sheets.spreadsheets.values.get({
+        spreadsheetId: this.spreadsheetId,
+        range: `${sheetName}!1:1`,
+      }),
+    );
     if (!header.data.values?.[0]?.length) {
-      await withWriteRetry(() =>
+      await withQuotaRetry(() =>
         this.sheets.spreadsheets.values.update({
           spreadsheetId: this.spreadsheetId,
           range: `${sheetName}!A1`,
