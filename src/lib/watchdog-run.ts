@@ -158,8 +158,8 @@ export async function runWatchdog(
   const languages = plannedLanguages();
   const nextWeekId = isoWeekId(nextWeekStart(now));
   const planGaps = findIncompletePlan(tasks, nextWeekId, languages);
-  // Retried only in the first hours after the Monday plan cron, not every 15 minutes all week.
-  const planAt = nextWeekStart(now).getTime() - 7 * 86_400_000 + 17 * 3_600_000;
+  // Retried only in the first hours after the Monday plan cron (17:25 UTC), not every 15 minutes all week.
+  const planAt = nextWeekStart(now).getTime() - 7 * 86_400_000 + (17 * 60 + 30) * 60_000;
   const inPlanWindow = now.getTime() >= planAt && now.getTime() < planAt + 2 * 3_600_000;
   const replanTriggered =
     planGaps.length > 0 && inPlanWindow
