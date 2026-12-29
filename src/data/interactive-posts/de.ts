@@ -135,7 +135,7 @@ export const DE_INTERACTIVE_POSTS: LanguagePostPool = {
       '- Bestehende Spezialisierung als Markenkern vertiefen (Saturn / Merkur)',
       '- Alte Titel ablegen und eine neue Rolle einnehmen (Rahu / Ketu / Jupiter)',
       '',
-      'Fremde Erfolgsrezepte scheitern bei unterschiedlichen Zyklen. Prüfen Sie Ihr Thema der nächsten 10 Jahre kostenlos in unserer Bio.',
+      'Fremde Erfolgsrezepte scheitern bei unterschiedlichen Zyklen. Prüfen Sie Ihr aktuelles und nächstes Dasha kostenlos in unserer Bio.',
     ].join('\n'),
   },
   M16: {
@@ -151,7 +151,7 @@ export const DE_INTERACTIVE_POSTS: LanguagePostPool = {
     threadsText: [
       'Bei Karriere-, Selbstständigkeits- oder Finanzfragen ist der stärkste Hebel zu wissen, in welchem Mahadasha Sie sind und in welchem Monat es wechselt.',
       '',
-      'Unser kostenloser Dasha-Rechner erstellt Ihre aktuelle und künftige Planeten-Zeitlinie aus Geburtsdatum und -zeit.',
+      'Unser kostenloser Dasha-Rechner zeigt Ihr aktives und nächstes Mahadasha samt Wechseldatum aus Geburtsdatum und -zeit.',
       '',
       'Prüfen Sie hier Ihr aktives Kapitel und Ihre Übergänge.',
     ].join('\n'),

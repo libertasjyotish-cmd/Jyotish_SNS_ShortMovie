@@ -135,7 +135,7 @@ export const ES_INTERACTIVE_POSTS: LanguagePostPool = {
       '- Profundizar tu especialidad como activo propio (Saturno / Mercurio)',
       '- Soltar viejos títulos para asumir un rol nuevo (Rahu / Ketu / Júpiter)',
       '',
-      'Copiar la receta ajena falla cuando viven capítulos distintos. Revisa tu tema de los próximos 10 años en la herramienta gratuita del perfil.',
+      'Copiar la receta ajena falla cuando viven capítulos distintos. Revisa tu periodo Dasha actual y el siguiente en la herramienta gratuita del perfil.',
     ].join('\n'),
   },
   M16: {
@@ -151,7 +151,7 @@ export const ES_INTERACTIVE_POSTS: LanguagePostPool = {
     threadsText: [
       'Al replantear trabajo, independencia o finanzas, el dato más útil es saber en qué Mahadasha estás y en qué mes exacto cambia.',
       '',
-      'Nuestra calculadora gratuita de Dasha genera tu mapa planetario actual y futuro a partir de tu fecha y hora de nacimiento.',
+      'Nuestra calculadora gratuita de Dasha muestra tu Mahadasha actual, el siguiente y su cambio a partir de tu fecha y hora de nacimiento.',
       '',
       'Revisa tu etapa activa y próximas transiciones aquí.',
     ].join('\n'),

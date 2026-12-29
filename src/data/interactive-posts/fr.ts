@@ -135,7 +135,7 @@ export const FR_INTERACTIVE_POSTS: LanguagePostPool = {
       '- Approfondir votre spécialité comme actif signature (Saturne / Mercure)',
       '- Quitter d\'anciens titres pour un nouveau rôle (Rahu / Ketu / Jupiter)',
       '',
-      'Copier le modèle d\'un autre échoue quand vos cycles diffèrent. Vérifiez vos 10 prochaines années gratuitement en bio.',
+      'Copier le modèle d\'un autre échoue quand vos cycles diffèrent. Vérifiez votre Dasha actuel et le suivant gratuitement en bio.',
     ].join('\n'),
   },
   M16: {
@@ -151,7 +151,7 @@ export const FR_INTERACTIVE_POSTS: LanguagePostPool = {
     threadsText: [
       'Pour repenser carrière, indépendance ou finances, la donnée la plus utile est de savoir quel Mahadasha est actif et le mois précis de sa bascule.',
       '',
-      'Notre calculateur Dasha gratuit trace votre chronologie planétaire actuelle et future à partir de votre date et heure de naissance.',
+      'Notre calculateur Dasha gratuit affiche votre Mahadasha actuel, le suivant et la date de bascule à partir de votre date et heure de naissance.',
       '',
       'Consultez votre chapitre actif et vos transitions ici.',
     ].join('\n'),

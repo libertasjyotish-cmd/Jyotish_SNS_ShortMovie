@@ -169,10 +169,10 @@ export const EN_INTERACTIVE_POSTS: LanguagePostPool = {
       '- Deepening your established specialty as your signature asset (Saturn / Mercury periods)',
       '- Dropping old titles to step into a new role (Rahu / Ketu / Jupiter periods)',
       '',
-      'Copying someone else\'s playbook fails when you are in different planetary chapters. Check your next 10-year theme in the free Dasha tool in our bio.',
+      'Copying someone else\'s playbook fails when you are in different planetary chapters. Check your current and next Dasha chapter in the free tool in our bio.',
     ].join('\n'),
     xText:
-      'Work after 50 splits by Dasha cycle: deepening your signature craft (Saturn/Mercury) or shedding old titles for a new role (Rahu/Jupiter). Copying someone else fails when your chapters differ. Check your next 10 years free via our bio.',
+      'Work after 50 splits by Dasha cycle: deepening your signature craft (Saturn/Mercury) or shedding old titles for a new role (Rahu/Jupiter). Copying someone else fails when chapters differ. Check your current & next Dasha free via our bio.',
   },
   M16: {
     threadsText: [
@@ -189,12 +189,12 @@ export const EN_INTERACTIVE_POSTS: LanguagePostPool = {
     threadsText: [
       'When rethinking work, independence, or finances, the highest-leverage fact is knowing your active Mahadasha—and the exact month it shifts.',
       '',
-      'Our free Dasha calculator maps your current and upcoming planetary timeline from your birth date and time.',
+      'Our free Dasha calculator shows your active and next Mahadasha and transition timing from your birth date and time.',
       '',
       'Check your active chapter and transition dates here.',
     ].join('\n'),
     xText:
-      'Before rethinking work or independence, know which Mahadasha (major planetary period) you are in and the exact month it shifts. Our free Dasha calculator maps your full planetary timeline.',
+      'Before rethinking work or independence, know which Mahadasha (major planetary period) you are in and the exact month it shifts. Our free Dasha calculator shows your active and next period.',
     xReplyText: 'Calculate your Dasha timeline and shift dates for free:\n{{url}}',
   },
   M18: {

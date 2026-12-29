@@ -135,7 +135,7 @@ export const PT_INTERACTIVE_POSTS: LanguagePostPool = {
       '- Aprofundar sua especialidade como marca própria (Saturno / Mercúrio)',
       '- Deixar títulos antigos para assumir um novo papel (Rahu / Ketu / Júpiter)',
       '',
-      'Copiar a receita alheia falha quando os ciclos são diferentes. Veja seu tema dos próximos 10 anos na ferramenta gratuita do perfil.',
+      'Copiar a receita alheia falha quando os ciclos são diferentes. Veja seu Dasha atual e o próximo na ferramenta gratuita do perfil.',
     ].join('\n'),
   },
   M16: {
@@ -151,7 +151,7 @@ export const PT_INTERACTIVE_POSTS: LanguagePostPool = {
     threadsText: [
       'Ao rever carreira, independência ou finanças, o dado mais útil é saber em qual Mahadasha você está e em que mês exato ele muda.',
       '',
-      'Nossa calculadora gratuita de Dasha mostra sua linha do tempo planetária atual e futura pela data e hora de nascimento.',
+      'Nossa calculadora gratuita de Dasha mostra seu Mahadasha atual, o próximo e a data de virada pela data e hora de nascimento.',
       '',
       'Veja seu capítulo ativo e próximas viradas aqui.',
     ].join('\n'),

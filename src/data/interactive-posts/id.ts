@@ -135,7 +135,7 @@ export const ID_INTERACTIVE_POSTS: LanguagePostPool = {
       '- Memperdalam keahlian utama sebagai aset khas (Saturnus / Merkurius)',
       '- Melepas gelar lama untuk masuk ke peran baru (Rahu / Ketu / Jupiter)',
       '',
-      'Meniru resep orang lain gagal saat bab planet Anda berbeda. Cek tema 10 tahun ke depan Anda lewat kalkulator gratis di profil.',
+      'Meniru resep orang lain gagal saat bab planet Anda berbeda. Cek periode Dasha aktif dan berikutnya lewat kalkulator gratis di profil.',
     ].join('\n'),
   },
   M16: {
@@ -151,7 +151,7 @@ export const ID_INTERACTIVE_POSTS: LanguagePostPool = {
     threadsText: [
       'Saat meninjau ulang karier, kemandirian, atau keuangan, data paling menentukan adalah mengetahui Mahadasha mana yang sedang berjalan dan bulan pasti pergantiannya.',
       '',
-      'Kalkulator Dasha gratis kami memetakan jadwal planet Anda saat ini hingga beberapa dekade ke depan dari tanggal dan jam lahir.',
+      'Kalkulator Dasha gratis kami menampilkan Mahadasha Anda saat ini, periode berikutnya, dan jadwal pergantiannya dari tanggal dan jam lahir.',
       '',
       'Cek bab aktif dan jadwal transisi Anda di sini.',
     ].join('\n'),
