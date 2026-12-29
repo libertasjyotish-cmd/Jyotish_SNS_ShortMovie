@@ -538,8 +538,10 @@ export async function GET(request: Request) {
 
           // Threads only carries Promo videos from the video pipeline; non-Promo slots are
           // replaced by the dedicated interactive text pool (/api/cron/threads-interactive).
+          // Keep any pre-existing in-flight Threads container eligible so followUp runs finish it
+          // instead of prematurely marking the task Posted while other platforms are still pending.
           if (
-            post.target_type === 'Promo' &&
+            (post.target_type === 'Promo' || Boolean(post.container_ids?.Threads)) &&
             isConnected(threadsChannel) &&
             renderOutput?.video_url_30s
           ) {
