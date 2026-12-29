@@ -3,237 +3,281 @@ import { LanguagePostPool } from './types';
 export const EN_INTERACTIVE_POSTS: LanguagePostPool = {
   M01: {
     threadsText: [
-      'Many people put an entire year on hold because a horoscope told them "now is not the time to act."',
-      'In actual planetary cycles, however, a phase that does not favor outward expansion is often the best window for building durable foundations and systems.',
-      'Pausing expansion is not the same as stopping preparation.',
-      'In a turning point like this, which comes first for you: 1. Timing your offense, or 2. Designing your defense?',
+      'Many people lose an entire year because a forecast told them "this is not a year to move."',
+      '',
+      'In Vedic astrology, a Saturn period (19 years) or inward cycle does not ask you to freeze. It asks you to cut dead weight and rebuild the systems that will carry the next decade.',
+      '',
+      'Pausing expansion and stopping preparation are not the same thing. Check your current planetary period in the free Dasha tool linked in our bio.',
     ].join('\n'),
     xText:
-      'Putting a whole year on hold because a horoscope says "do not act" wastes your best window. Non-expansion cycles are built for foundations and systems. In a turning point, which comes first: 1. Offense timing or 2. Defense design?',
+      'In Vedic astrology, a Saturn period (19 yrs) does not ask you to freeze—it asks you to cut dead weight and rebuild systems for the next decade. Pausing expansion is not stopping preparation. Check your current period via the free tool in our bio.',
   },
   M02: {
     threadsText: [
-      'Two people in the exact same planetary cycle get very different outcomes depending on whether they use astrology as a brake that stops action or as a map that sets the order of preparation.',
-      'Planetary cycles do not lock your future in place; they show where your effort carries the most leverage.',
-      'When you check timing, which do you look at first: A. Risks to avoid, or B. Areas with room to grow?',
+      'Vedic astrology is famous for Sade Sati—Saturn\'s 7.5-year transit over your Moon.',
+      '',
+      'People fear it, yet in practice it simply ends work styles and relationships that no longer fit and replaces them with a sturdier foundation for the next ten years.',
+      '',
+      'Clinging to old structures drains you; trimming what has expired brings immediate relief. See whether you are in that cycle via the free chart tool in our bio.',
     ].join('\n'),
     xText:
-      'Using astrology as a brake versus a map for preparation leads to very different results in the same cycle. Cycles do not fix fate; they show where effort has leverage. What do you check first: A. Risks to avoid or B. Areas to grow?',
+      'Sade Sati (Saturn\'s 7.5-year transit) is often feared, yet in practice it ends work and relationships that no longer fit and builds a sturdier base for the next decade. Check your current cycle via the free chart tool in our bio.',
   },
   M03: {
     threadsText: [
-      'It is common to hear that "luck is down" and delay an important decision out of anxiety.',
-      'Yet the quiet periods of recalibration are usually when the skills and structures that pay off later accumulate fastest.',
-      'Have you ever looked back on a quiet, slow stretch and realized it was an essential preparation phase? (Yes / No)',
+      'What feels like "stagnation" splits into two very different cycles in Vedic astrology:',
+      '',
+      '- Time to deepen where you are (Saturn or Mercury periods)',
+      '- Time to release an old role altogether (Ketu period, 7 years)',
+      '',
+      'Forcing patience during a Ketu release only burns you out. Checking your current Dasha period in the free tool in our bio clarifies which phase you are actually in.',
     ].join('\n'),
     xText:
-      'Many people delay decisions after hearing their "luck is down." Yet quiet periods are when the skills and systems that pay off later build fastest. Have you ever looked back on a slow stretch as vital preparation? (Yes / No)',
+      'In Vedic astrology, "stagnation" is either a Saturn/Mercury phase to deepen your craft, or a 7-year Ketu phase to release an old role. Forcing patience during a release only burns you out. Check your Dasha cycle via the free tool in our bio.',
   },
   M04: {
     threadsText: [
-      'Most phases mislabeled as "stagnation" in Vedic astrology are simply shifts in weight from outward expansion to internal restructuring.',
-      'Pushing outward without noticing that shift drains energy, while doing nothing lets the window pass.',
-      'Right now, is the line clear between what you should keep building and what needs a structural review?',
+      'Using astrology only to hunt for things to avoid shrinks your options fast.',
+      '',
+      'Jyotish literally means "science of light." Its real job is not declaring good or bad luck, but showing where time and capital have the highest return right now.',
+      '',
+      'Decisions get far calmer once you have your multi-year cycle table in front of you instead of guessing. Try the free chart and Dasha tool in our bio.',
     ].join('\n'),
     xText:
-      'Most phases called "stagnation" in Vedic astrology are shifts from outward expansion to internal restructuring. Forcing expansion drains you; stopping altogether wastes the window. Are your "keep" and "review" priorities clear right now?',
+      'Jyotish means "science of light." It is not about declaring good or bad luck—it maps where your time and effort yield the highest return right now. Stop guessing and check your multi-year Dasha cycle via the free tool in our bio.',
   },
   M05: {
     threadsText: [
-      'If astrology that merely tells you to "sit still" feels off, shift how you read timing from "good vs. bad luck" to "decision design."',
-      'Using your birth date, time, and place, you can check your true sidereal Moon sign and current planetary cycle (Dasha) for free.',
-      'If you want a calm baseline of where you stand right now, start with your chart coordinates here.',
+      'If passive "wait and do nothing" horoscopes never sat right with you, shift from luck-reading to timing design.',
+      '',
+      'From your birth date, time, and place, you can calculate your sidereal Moon sign and active planetary period (Dasha) for free.',
+      '',
+      'Check your current baseline and next turning point here.',
     ].join('\n'),
     xText:
-      'If horoscopes telling you to "sit still" feel off, shift from "good vs. bad luck" to "decision design." Check your true sidereal Moon sign and current planetary cycle (Dasha) for free.',
-    xReplyText: 'Check your baseline and current cycle for free:\n{{url}}',
+      'If passive "wait and do nothing" horoscopes never sat right with you, shift from luck-reading to timing design. Calculate your true sidereal Moon sign and active planetary period (Dasha) for free.',
+    xReplyText: 'Check your sidereal Moon sign and Dasha cycle for free:\n{{url}}',
   },
   M06: {
     threadsText: [
-      'Within the same "defensive cycle," doing nothing for a year versus rebuilding your structure creates completely different upside when expansion returns.',
-      'Vedic astrology is not fear-based prediction; it is a cycle framework for allocating time.',
+      'Two people can spend the same "defensive year" and see totally different outcomes once a Jupiter (16 yrs) or Venus (20 yrs) period begins.',
       '',
-      'Put outreach, contracts, and launches in expansion cycles; put skill refinement, offer design, and financial foundations in consolidation cycles. The choice is never "move or freeze"—it is matching the right action to the cycle.',
+      'In Jyotish, expansion phases belong to launches, contracts, and independence; inward phases belong to skill audits, product architecture, and cutting overhead.',
+      '',
+      'The real edge is matching the right move to the right cycle. Check your active period and next shift in the free Dasha tool in our bio.',
     ].join('\n'),
     xText:
-      'In the same "defensive cycle," doing nothing versus rebuilding your structure creates completely different upside in the next expansion phase. Vedic astrology is a framework for allocating time, not fear-based prediction.',
+      'Two people can spend the same "defensive year" and get totally different results once Jupiter (16 yrs) or Venus (20 yrs) begins. Jyotish is not about moving vs. stopping—it is about matching the right action to your current cycle.',
     xReplyText:
-      'Place outreach, contracts, and launches in expansion cycles; place skill refinement, offer design, and foundations in consolidation cycles. It is not "move or freeze"—it is matching action to the cycle.',
+      'Put launches and contracts in expansion cycles, and skill audits, product design, and cost cleanup in inward cycles. Check your active Dasha period in 1 minute via the free tool in our bio.',
   },
   M07: {
     threadsText: [
-      'If your zodiac sign has never quite felt like you, it is not a flaw in your personality.',
-      'Standard Western astrology measures positions roughly 24 degrees off from the actual sky (the sidereal zodiac).',
-      'When recalculated in Vedic astrology, many people shift back by one sign.',
-      'Have you ever read a standard horoscope and felt "this does not sound like me"? (Yes / No)',
+      'If your zodiac sign description has never quite felt like you, the problem is not your personality.',
+      '',
+      'Mainstream Western astrology sits roughly 24 degrees off the actual sky (the sidereal zodiac). Recalculated in Vedic astrology, about 80% of people shift one sign earlier (for example, Aries to Pisces, or Libra to Virgo).',
+      '',
+      'Try reading one sign earlier—and verify your exact sidereal Moon sign in the free tool in our bio.',
     ].join('\n'),
     xText:
-      'If your zodiac sign never quite fit, it is not you. Standard Western astrology sits about 24 degrees off from the actual sky (sidereal). Recalculated in Vedic astrology, many people shift one sign back. Ever felt your sign was off?',
+      'If your zodiac sign never felt right, it is not you. Western astrology sits ~24 degrees off the real sky. In sidereal Vedic astrology, ~80% of people shift one sign earlier (e.g. Aries to Pisces). Verify your true Moon sign via our bio.',
   },
   M08: {
     threadsText: [
-      'Western astrology centers on the outward-facing Sun sign, while Vedic astrology prioritizes the Moon sign—your internal decision-making baseline.',
-      'The two perspectives reveal very different patterns.',
-      'In daily choices and career satisfaction, which feels closer to the driver: A. How you appear outwardly (Sun), or B. Your inner compass (Moon)?',
+      'Western astrology leads with your outward Sun sign. Vedic astrology prioritizes your Moon sign—the baseline of how you actually think and decide.',
+      '',
+      'The harder you push in the wrong role, the wider the gap between the person expected on the outside (Sun) and your inner standard (Moon).',
+      '',
+      'Knowing your sidereal Moon sign clears up years of static in one minute. Check yours via the free Moon sign tool in our bio.',
     ].join('\n'),
     xText:
-      'Western astrology centers on the outward Sun sign; Vedic astrology prioritizes the inward Moon sign. In daily choices and work satisfaction, which drives you more: A. Outward persona (Sun) or B. Inner baseline (Moon)?',
+      'Western astrology leads with the outward Sun sign; Vedic astrology centers on the Moon sign—how you actually judge and decide. Knowing your true sidereal Moon sign clears up years of mismatch fast. Check it free via our bio.',
   },
   M09: {
     threadsText: [
-      'People who kept their distance from astrology because it felt "vague and ungrounded" often see it differently once they look at calculations anchored to the actual astronomical sky (Lahiri Ayanamsha).',
-      'Viewing yourself through reproducible coordinates rather than mood reduces unnecessary second-guessing.',
-      'When choosing a self-analysis tool, what matters more to you: A. Logical clarity, or B. Intuitive resonance?',
+      'Founders and engineers who dismissed astrology as vague guesswork often change their minds the moment they see a Vedic birth chart.',
+      '',
+      'Because it calculates planetary positions against the real sky using Lahiri Ayanamsa, it works as reproducible coordinates for reviewing your tendencies and timing—not soothing fluff.',
+      '',
+      'If you want coordinates instead of vague horoscopes, run your free chart via the link in our bio.',
     ].join('\n'),
     xText:
-      'People skeptical of "vague" astrology often change their view once they see calculations anchored to the actual sky (Lahiri Ayanamsha). Reproducible coordinates cut noise. What do you value more: A. Logic or B. Intuition?',
+      'Founders and engineers who wrote off astrology as vague often rethink it once they see a Vedic chart. Calculated with Lahiri Ayanamsa against the real sky, it offers reproducible timing coordinates—not fluff. Try the free tool in our bio.',
   },
   M10: {
     threadsText: [
-      'Vedic astrology emphasizes accuracy by cross-checking multiple anchors: the natal sky, Moon sign, planetary cycles, and even physical markers such as palmistry.',
-      'Instead of judging from a single trait, it focuses only on where independent signals converge.',
-      'When evaluating your own strengths, which do you rely on more: A. Feedback from others, or B. Objective data?',
+      'A proper Vedic reading never relies on a single label. It cross-checks your birth chart, your 27-fold lunar mansion (Nakshatra), your planetary periods (Dasha), and even physical markers like palmistry.',
+      '',
+      'Precision comes from reading only the points where multiple independent indicators converge.',
+      '',
+      'Start by checking your foundational coordinates—true Moon sign and Dasha cycle—via the free tool in our bio.',
     ].join('\n'),
     xText:
-      'Vedic astrology cross-checks the natal chart, Moon sign, planetary cycles, and even palmistry—focusing only where multiple signals converge. When evaluating your strengths, do you rely more on A. Others’ feedback or B. Objective data?',
+      'Vedic astrology never judges from one label. It cross-checks your birth chart, 27 Nakshatras, Dasha cycles, and physical markers like palmistry, reading only where indicators converge. Check your baseline chart free via our bio.',
   },
   M11: {
     threadsText: [
-      'For practical decision timing, knowing your true sidereal Moon sign—calculated from the actual sky—is far more useful than a Sun-sign column.',
-      'Check your exact Moon sign for free using our Lahiri Ayanamsha calculator from your birth date, time, and place.',
-      'If standard horoscopes never quite clicked, start with your true baseline here.',
+      'If standard Sun-sign horoscopes never felt accurate, check your true Moon sign calculated against the actual sky.',
+      '',
+      'Enter your birth date, time, and city to compute your Lahiri Ayanamsa sidereal Moon sign for free.',
+      '',
+      'For most people, that single calculation explains years of quiet mismatch. Check yours here.',
     ].join('\n'),
     xText:
-      'For practical timing, your true sidereal Moon sign—anchored to the actual sky—is far more useful than a Sun-sign column. Check your exact Moon sign with our free Lahiri Ayanamsha calculator.',
-    xReplyText: 'Check your true sidereal Moon sign for free:\n{{url}}',
+      'If standard Sun-sign horoscopes never clicked, check your true Moon sign calculated against the real sky using Lahiri Ayanamsa. Enter your birth details to calculate it free.',
+    xReplyText: 'Calculate your sidereal Moon sign for free:\n{{url}}',
   },
   M12: {
     threadsText: [
-      'The ~24-degree gap between Western (tropical) and Vedic (sidereal) astrology accumulated over ~2,000 years due to Earth’s axial precession.',
-      'Rather than one being "right," they use different baselines: seasonal equinoxes versus actual constellations.',
+      'The ~24-degree gap between Western and Vedic astrology is the result of Earth\'s axial precession accumulating over roughly 2,000 years.',
       '',
-      'Vedic astrology anchors to real astronomical positions (Lahiri Ayanamsha) to compute your Moon sign and Dasha cycles. Knowing your true coordinate clears up years of astrological confusion.',
+      'Western astrology anchors 0 degrees Aries to the spring equinox (the seasons); Vedic astrology anchors it to the actual constellations in the night sky.',
+      '',
+      'That is why Vedic astrology derives your Moon sign and Dasha periods from real astronomical coordinates. Verify your exact baseline in the free tool in our bio.',
     ].join('\n'),
     xText:
-      'The ~24-degree gap between Western (tropical) and Vedic (sidereal) astrology comes from Earth’s axial precession over ~2,000 years. It is a difference in reference point: seasons versus actual constellations.',
+      'The ~24-degree gap between Western and Vedic astrology comes from 2,000 years of Earth\'s precession. Western anchors to the seasons; Vedic anchors to the actual constellations in the night sky.',
     xReplyText:
-      'Vedic astrology locks to real astronomical positions (Lahiri Ayanamsha) to compute your Moon sign and Dasha cycles. Knowing your actual reference point clears up years of confusion.',
+      'Vedic astrology calculates your true Moon sign and Dasha periods from those real astronomical coordinates (Lahiri Ayanamsa). Check your exact baseline in 1 minute via the free tool in our bio.',
   },
   M13: {
     threadsText: [
-      'It is not unusual in your late 40s or 50s to suddenly feel boxed in by work you used to excel at.',
-      'In Dasha (planetary cycles), that friction is rarely a decline in ability—it is often the transition right before a new lead planet takes over.',
-      'When you felt that kind of friction, did you: A. Change your environment, or B. Stay and adapt where you were?',
+      'In your late 40s and 50s, work you have mastered for decades can suddenly start feeling heavy.',
+      '',
+      'In Vedic Dasha timing, that is rarely a drop in ability—it is usually the friction right before a new ruling planet takes over your life chapter.',
+      '',
+      'Instead of forcing an old playbook, knowing the next cycle\'s theme lets you pivot without burning out. Check your exact shift year in the free Dasha tool in our bio.',
     ].join('\n'),
     xText:
-      'Feeling suddenly boxed in during your late 40s or 50s at work you once mastered is common. In Dasha cycles, it is rarely decline—it is friction before a new lead cycle starts. Did you A. Change environment or B. Stay?',
+      'When work you mastered for decades suddenly feels heavy in your late 40s or 50s, Dasha timing usually shows it is friction right before a new ruling planet takes over—not decline. Check your shift year via the free Dasha tool in our bio.',
   },
   M14: {
     threadsText: [
-      'Timing a career pivot or independence purely by "sudden motivation" or "frustration with work" can easily miss the underlying wind.',
-      'In Vedic astrology, which areas receive tailwinds depends less on raw effort and more on which planetary cycle you are currently in.',
-      'When making a major move, are you closer to: A. Deciding on momentum, or B. Reading the timing first?',
+      'Quitting a job, launching a business, or winding down a venture purely because frustration peaked often locks you into the wrong cycle.',
+      '',
+      'In Jyotish, identical effort produces opposite results in an outward Jupiter (16 yrs) or Rahu (18 yrs) phase versus a depth-building Saturn (19 yrs) phase.',
+      '',
+      'Before making a major move, check whether you are in a tailwind cycle or a build cycle via the free Dasha calculator in our bio.',
     ].join('\n'),
     xText:
-      'Timing a career pivot purely on motivation or frustration often misses the wind. In Vedic astrology, your active planetary cycle shapes where effort gets tailwinds. For big moves, are you A. Momentum-driven or B. Timing-first?',
+      'Making a major career leap purely when frustration peaks often misses the cycle. Identical effort yields opposite results in an outward Jupiter (16 yrs) phase vs. an inward Saturn (19 yrs) phase. Check your active cycle free via our bio.',
   },
   M15: {
     threadsText: [
-      'When planning work and life beyond 50, two paths usually emerge: extending what you already built, or pivoting into a completely new role.',
-      'Planetary cycle shifts often make it clear which of the two fits a given person far better.',
-      'Picturing your next 10 years, which feels closer: A. Deepening your current track, or B. Switching to a new role?',
+      'Career strategy after 50 splits cleanly into two paths depending on your Dasha shift:',
+      '',
+      '- Deepening your established specialty as your signature asset (Saturn / Mercury periods)',
+      '- Dropping old titles to step into a new role (Rahu / Ketu / Jupiter periods)',
+      '',
+      'Copying someone else\'s playbook fails when you are in different planetary chapters. Check your next 10-year theme in the free Dasha tool in our bio.',
     ].join('\n'),
     xText:
-      'Planning work beyond 50 usually splits into two paths: extending past experience or switching to a new role. Planetary cycles clearly favor one over the other. For your next 10 years: A. Deepen or B. Switch roles?',
+      'Work after 50 splits by Dasha cycle: deepening your signature craft (Saturn/Mercury) or shedding old titles for a new role (Rahu/Jupiter). Copying someone else fails when your chapters differ. Check your next 10 years free via our bio.',
   },
   M16: {
     threadsText: [
-      'Putting in real effort without seeing immediate traction does not automatically mean your direction is wrong.',
-      'In Dasha cycles, phases where results show up quickly alternate with phases designed to strengthen skills and systems behind the scenes.',
-      'Where does your current project sit right now: A. Visible results stage, or B. Behind-the-scenes groundwork stage?',
+      'When you are doing everything right yet numbers and recognition refuse to budge, it is tempting to scrap your whole strategy.',
+      '',
+      'In Vedic Dasha timing, harvest cycles and quiet foundation cycles are cleanly separated. Pivoting out of impatience during a foundation phase often forfeits the harvest right ahead.',
+      '',
+      'Knowing how many years away your next harvest cycle sits removes the panic. Check yours in the free Dasha calculator in our bio.',
     ].join('\n'),
     xText:
-      'Working hard with thin visible traction does not mean your direction is wrong. Dasha cycles alternate between visible-output phases and groundwork phases. Is your current effort in A. Visible results or B. Groundwork?',
+      'Pivoting out of impatience during a quiet foundation cycle often forfeits the harvest right ahead. Vedic Dasha clearly separates build phases from harvest phases. See when your next harvest window opens via the free tool in our bio.',
   },
   M17: {
     threadsText: [
-      'When reviewing work, independence, or finances, the most practical question is: which planetary cycle (Dasha) am I in right now, and when does it shift?',
-      'We provide a free Dasha calculator that maps your current and upcoming planetary periods from your birth date and time.',
-      'Before choosing your next move, take a calm look at your active cycle theme here.',
+      'When rethinking work, independence, or finances, the highest-leverage fact is knowing your active Mahadasha—and the exact month it shifts.',
+      '',
+      'Our free Dasha calculator maps your current and upcoming planetary timeline from your birth date and time.',
+      '',
+      'Check your active chapter and transition dates here.',
     ].join('\n'),
     xText:
-      'When reviewing career or independence, the most useful baseline is knowing which planetary cycle (Dasha) you are in and when it shifts. Map your current and upcoming periods with our free Dasha calculator.',
-    xReplyText: 'Check your current Dasha cycle for free:\n{{url}}',
+      'Before rethinking work or independence, know which Mahadasha (major planetary period) you are in and the exact month it shifts. Our free Dasha calculator maps your full planetary timeline.',
+    xReplyText: 'Calculate your Dasha timeline and shift dates for free:\n{{url}}',
   },
   M18: {
     threadsText: [
-      'A defining feature of Vedic astrology is Mahadasha—multi-year cycles in which a different lead planet governs each chapter of life.',
-      'This explains why a winning playbook from your 20s to 40s can suddenly feel heavy in your 50s.',
+      'The signature engine of Vedic astrology is Mahadasha—6- to 20-year chapters ruled by different planets in a fixed sequence.',
       '',
-      'A cycle shift is not a decline; it is a change in the scoring rules. Once you align your approach with what the new cycle rewards, progress requires far less force.',
+      'Sun 6 yrs, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17, Ketu 7, Venus 20.',
+      '',
+      'When your 30s playbook stops working in your 50s, it is not decline—the scoring rules just changed. Check your current and next chapter via the free Dasha tool in our bio.',
     ].join('\n'),
     xText:
-      'A defining feature of Vedic astrology is Mahadasha—multi-year chapters led by different planets. It explains why a winning playbook from your 20s–40s can suddenly feel heavy in your 50s.',
+      'Vedic astrology\'s core engine is Mahadasha: 6- to 20-year life chapters ruled by planets in sequence (Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17, Ketu 7, Venus 20).',
     xReplyText:
-      'A cycle shift is not a decline—it is a change in the scoring rules. Aligning your moves with what the new cycle rewards makes progress take far less force.',
+      'When your old winning playbook feels heavy later in life, it is not decline—the scoring rules changed. Check which chapter you are in and when it shifts via the free Dasha tool in our bio.',
   },
   M19: {
     threadsText: [
-      'When you keep hitting the same wall in work or relationships, it is often not a lack of effort—it is leaning too hard on a familiar past habit (Ketu).',
-      'Vedic astrology reads this through the Rahu–Ketu axis: Ketu marks what you have already mastered, while Rahu points to the unpolished frontier where growth lies.',
-      'Where do recurring patterns show up more for you: A. Work, or B. Relationships?',
+      'Changing jobs or partners only to hit the exact same wall is rarely a lack of effort.',
+      '',
+      'In Vedic astrology, that loop appears when you keep clinging to Ketu—skills you already mastered in the past—instead of stepping toward Rahu, your unexplored growth axis.',
+      '',
+      'When the same wall keeps returning, it is time to change the axis, not push harder. Check your core pattern in the free Nakshatra tool in our bio.',
     ].join('\n'),
     xText:
-      'Hitting the same wall repeatedly is often not lack of effort—it is clinging to an overused habit (Ketu) instead of growing toward your frontier (Rahu). Where do recurring patterns show up more: A. Work or B. Relationships?',
+      'Hitting the exact same wall in new jobs or relationships often means clinging to Ketu (old mastered habits) instead of stepping toward Rahu (your growth axis). Change the axis, not just the effort. Check your Nakshatra free via our bio.',
   },
   M20: {
     threadsText: [
-      '"Low compatibility" does not automatically mean a relationship cannot work.',
-      'Overlaying two Vedic birth charts reveals not just differences in taste, but how roles complement each other and where friction tends to surface.',
-      'Which relationships feel less draining over time: A. Someone similar to you, or B. Someone who complements you?',
+      'Some people share all your values yet leave you drained; others look like your total opposite yet click effortlessly.',
+      '',
+      'Overlaying two Vedic birth charts moves past simplistic "good or bad" scores to show the exact structure of where you complement each other and where friction recurs.',
+      '',
+      'Understanding the division of roles makes key relationships far easier to navigate. Compatibility report details are linked in our bio.',
     ].join('\n'),
     xText:
-      '"Low compatibility" does not mean a relationship cannot work. Overlaying two Vedic birth charts shows role complementarity and specific friction points. Which lasts easier for you: A. Similar people or B. Complementary people?',
+      'Some people share your values yet drain you; opposites can click effortlessly. Overlaying two Vedic charts reveals the exact structure of complementarity and friction—not a simplistic score. Compatibility report details are in our bio.',
   },
   M21: {
     threadsText: [
-      'Looking back on your energy and mental clarity, many people notice days that flow effortlessly and days better suited for quiet organizing—independent of how busy the calendar is.',
-      'Those rhythms often track the Moon’s daily transit through specific lunar mansions (Nakshatras).',
-      'When planning your week, do you factor in your own rhythm and energy waves? (Yes / No)',
+      'Even with the same effort, some days your judgment is razor-sharp and deals move effortlessly, while other days everything stalls.',
+      '',
+      'Vedic astrology reads that rhythm through the daily relationship between your natal lunar mansion (one of 27 Nakshatras) and where the Moon transits today.',
+      '',
+      'Knowing your natal Nakshatra temperament saves far more energy than forcing every day with willpower. Check yours free in 1 minute via our bio.',
     ].join('\n'),
     xText:
-      'Independent of a busy calendar, many notice days that flow and days better for quiet organizing. Those waves often align with the Moon’s daily Nakshatra transit. Do you factor your rhythm into planning? (Yes / No)',
+      'Some days judgment is sharp and deals flow; other days everything stalls. Vedic astrology reads that wave through your natal lunar mansion (27 Nakshatras) and the Moon\'s daily transit. Find your Nakshatra free in 1 minute via our bio.',
   },
   M22: {
     threadsText: [
-      'To break out of a repeating loop, checking your birth lunar mansion (Nakshatra) is often faster than trying to force-fix every weakness.',
-      'Our free Nakshatra tool identifies which of the 27 Vedic lunar mansions shapes your temperament and core themes.',
-      'If a quiet mismatch lingers in your current direction, check your baseline here.',
+      'Looking past the 12 zodiac signs into the 27 lunar mansions (Nakshatras) reveals your unconscious habits and natural strengths with striking precision.',
+      '',
+      'Enter your birth date, time, and place in our free Nakshatra tool to uncover your natal lunar mansion and core life theme.',
+      '',
+      'Check your exact placement here.',
     ].join('\n'),
     xText:
-      'Breaking a repeating loop is often faster when you understand your birth lunar mansion (Nakshatra) instead of force-fixing weaknesses. Check which of the 27 Nakshatras shapes your temperament for free.',
-    xReplyText: 'Check your birth Nakshatra for free:\n{{url}}',
+      'Looking past the 12 signs into the 27 lunar mansions (Nakshatras) reveals your unconscious habits and natural strengths with striking precision. Calculate yours free.',
+    xReplyText: 'Find your natal Nakshatra (27 lunar mansions) for free:\n{{url}}',
   },
   M23: {
     threadsText: [
-      'When unsure about distance with a partner or colleague, checking where two birth charts align—and where friction arises—helps you decide calmly.',
-      'Our Compatibility Report maps the meaning of your connection, role dynamics, and 10-year outlook from both natal charts.',
-      'Explore the full details here.',
+      'When you are unsure about a partner or key business counterpart, debating it purely on emotion goes in circles.',
+      '',
+      'Our Vedic Compatibility Report maps the meaning of your meeting, bond type, recurring friction points, and the next 10 years of the relationship from both birth charts.',
+      '',
+      'See full details here if you want a clear structural view.',
     ].join('\n'),
     xText:
-      'Before reacting emotionally in a key partnership or work relationship, check where both birth charts align and where friction arises. Our Compatibility Report maps the structure and 10-year flow of two charts.',
-    xReplyText: 'Explore the Compatibility Report:\n{{url}}',
+      'Debating a key relationship purely on emotion goes in circles. Our Vedic Compatibility Report maps bond type, friction points, and the next 10 years from both birth charts.',
+    xReplyText: 'View Compatibility Report details:\n{{url}}',
   },
   M24: {
     threadsText: [
-      'Rahu and Ketu are not physical planets; they are the calculated nodal axis where the Sun and Moon’s paths intersect.',
-      'Vedic astrology treats them not as surface personality labels, but as core indicators of unfinished lessons and future direction.',
+      'Rahu and Ketu—two of the most decisive points in Vedic astrology—are not physical planets, but the mathematical nodes where the Sun and Moon\'s paths intersect.',
       '',
-      'Ketu marks what comes automatically from past familiarity; Rahu marks what feels unfamiliar yet holds the largest growth. Using Ketu as a base while shifting weight toward Rahu gets things moving.',
+      'Ketu marks mastered territory you default to automatically; Rahu marks unfamiliar territory with your largest upside in this lifetime.',
+      '',
+      'Real momentum starts when you use Ketu as your base and shift weight toward Rahu. Check your chart and Nakshatra free via our bio.',
     ].join('\n'),
     xText:
-      'Rahu and Ketu are not physical planets—they are the calculated nodal axis where the Sun and Moon’s paths intersect. Vedic astrology uses them to read core life lessons and direction, far beyond personality labels.',
+      'Rahu and Ketu are not physical planets, but the mathematical nodes where the Sun and Moon\'s paths intersect. Ketu marks mastered default habits; Rahu marks the unfamiliar territory with your largest upside.',
     xReplyText:
-      'Ketu marks what you do automatically; Rahu marks the unfamiliar area with the largest upside. Using Ketu as a base while shifting weight toward Rahu is what creates real momentum.',
+      'Momentum starts when you keep Ketu as a base and shift weight toward Rahu. Check your natal Nakshatra and baseline chart in 1 minute via the free tool in our bio.',
   },
 };
