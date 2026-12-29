@@ -536,7 +536,13 @@ export async function GET(request: Request) {
             });
           }
 
-          if (isConnected(threadsChannel) && renderOutput?.video_url_30s) {
+          // Threads only carries Promo videos from the video pipeline; non-Promo slots are
+          // replaced by the dedicated interactive text pool (/api/cron/threads-interactive).
+          if (
+            post.target_type === 'Promo' &&
+            isConnected(threadsChannel) &&
+            renderOutput?.video_url_30s
+          ) {
             const videoUrl = renderOutput.video_url_30s;
             uploads.push({
               platform: 'Threads',

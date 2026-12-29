@@ -15,6 +15,8 @@
     { "path": "/api/cron/expire-weekly", "schedule": "25 16 * * *" },
     { "path": "/api/cron/archive-sheets", "schedule": "35 18 * * *" },
     { "path": "/api/cron/threads-newsletter", "schedule": "5 0,1,2,11,13,17,18,19,23 * * 2,3,5,6" },
-    { "path": "/api/cron/x-newsletter", "schedule": "10 0,1,11 * * 2,3,5,6" }
+    { "path": "/api/cron/x-newsletter", "schedule": "10 0,1,11 * * 2,3,5,6" },
+    { "path": "/api/cron/threads-interactive", "schedule": "22 0,1,11,12,13,14,16,17,18,19,20,21,23 * * *" },
+    { "path": "/api/cron/x-interactive", "schedule": "27 11,12,13,19,20,21 * * *" }
   ]
 }
