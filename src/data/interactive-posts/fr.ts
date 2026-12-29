@@ -216,7 +216,7 @@ export const FR_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Ketu désigne ce que vous maîtrisez déjà par réflexe ; Rahu désigne le terrain neuf offrant votre plus fort potentiel.',
       '',
-      'Le mouvement reprend en gardant Ketu comme socle tout en déplaçant du poids vers Rahu. Vérifiez votre thème gratuitement en bio.',
+      'Le mouvement reprend en gardant Ketu comme socle tout en déplaçant du poids vers Rahu. Commencez par vérifier votre signe lunaire et Nakshatra gratuitement en bio.',
     ].join('\n'),
   },
 };

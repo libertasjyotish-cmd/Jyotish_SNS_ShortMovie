@@ -216,7 +216,7 @@ export const PT_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Ketu aponta o terreno que você já domina por hábito; Rahu mostra o território novo com maior potencial de ganho.',
       '',
-      'A realidade anda quando você usa Ketu como base e move peso para Rahu. Consulte seu mapa e Nakshatra grátis no perfil.',
+      'A realidade anda quando você usa Ketu como base e move peso para Rahu. Comece conferindo seu signo lunar e Nakshatra natal grátis no perfil.',
     ].join('\n'),
   },
 };

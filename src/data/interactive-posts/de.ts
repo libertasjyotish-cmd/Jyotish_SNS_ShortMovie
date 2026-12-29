@@ -216,7 +216,7 @@ export const DE_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Ketu markiert vertrautes Terrain im Autopilot; Rahu markiert neues Terrain mit Ihrem größten Wachstumspotenzial.',
       '',
-      'Bewegung entsteht, wenn Ketu als Basis bleibt und Gewicht Richtung Rahu wandert. Prüfen Sie Ihr Horoskop kostenlos in unserer Bio.',
+      'Bewegung entsteht, wenn Ketu als Basis bleibt und Gewicht Richtung Rahu wandert. Prüfen Sie als Basis zuerst Ihr Mondzeichen und Nakshatra kostenlos in unserer Bio.',
     ].join('\n'),
   },
 };

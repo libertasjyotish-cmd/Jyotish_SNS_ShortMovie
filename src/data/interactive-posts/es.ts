@@ -216,7 +216,7 @@ export const ES_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Ketu marca lo que ya dominas por inercia; Rahu señala el terreno menos familiar donde está tu mayor margen de crecimiento.',
       '',
-      'La realidad se mueve al usar Ketu como base y desplazar peso hacia Rahu. Consulta tu carta y Nakshatra gratis en el perfil.',
+      'La realidad se mueve al usar Ketu como base y desplazar peso hacia Rahu. Empieza revisando tu signo lunar y Nakshatra natal gratis en el perfil.',
     ].join('\n'),
   },
 };

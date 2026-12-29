@@ -273,11 +273,11 @@ export const EN_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Ketu marks mastered territory you default to automatically; Rahu marks unfamiliar territory with your largest upside in this lifetime.',
       '',
-      'Real momentum starts when you use Ketu as your base and shift weight toward Rahu. Check your chart and Nakshatra free via our bio.',
+      'Real momentum starts when you use Ketu as your base and shift weight toward Rahu. Start by checking your natal Nakshatra and Moon sign free via our bio.',
     ].join('\n'),
     xText:
       'Rahu and Ketu are not physical planets, but the mathematical nodes where the Sun and Moon\'s paths intersect. Ketu marks mastered default habits; Rahu marks the unfamiliar territory with your largest upside.',
     xReplyText:
-      'Momentum starts when you keep Ketu as a base and shift weight toward Rahu. Check your natal Nakshatra and baseline chart in 1 minute via the free tool in our bio.',
+      'Momentum starts when you keep Ketu as a base and shift weight toward Rahu. Start by checking your natal Nakshatra and Moon sign in 1 minute via the free tool in our bio.',
   },
 };

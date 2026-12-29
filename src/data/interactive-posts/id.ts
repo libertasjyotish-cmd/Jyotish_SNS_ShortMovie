@@ -216,7 +216,7 @@ export const ID_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Ketu menandai wilayah yang sudah otomatis Anda kuasai; Rahu menandai wilayah baru dengan potensi pertumbuhan terbesar.',
       '',
-      'Kemajuan besar dimulai saat Ketu dijadikan fondasi sambil menggeser bobot ke Rahu. Cek peta dan Nakshatra Anda gratis di profil.',
+      'Kemajuan besar dimulai saat Ketu dijadikan fondasi sambil menggeser bobot ke Rahu. Mulailah dengan mengecek zodiak Bulan dan Nakshatra lahir Anda gratis di profil.',
     ].join('\n'),
   },
 };
