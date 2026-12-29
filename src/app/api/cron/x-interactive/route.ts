@@ -105,17 +105,46 @@ export async function GET(request: Request) {
     try {
       const accessToken = await resolveAccessToken(sheets, account);
       const posts = renderXInteractivePosts(lang, slot.postId);
+
+      // If a previous attempt already published the root tweet but failed on the self-reply,
+      // retry only the missing reply instead of duplicating the root tweet.
+      if (existing?.post_id && posts.length > 1) {
+        const replyId = await xService.postTweet(accessToken, {
+          text: posts[1],
+          replyToId: existing.post_id,
+        });
+        await sheets.recordXInteractiveLog({
+          issue_id: slot.issueId,
+          lang_code: lang,
+          status: 'Posted',
+          attempts: nextAttempts,
+          post_id: existing.post_id,
+          reply_id: replyId,
+          error: '',
+        });
+        posted += 1;
+        continue;
+      }
+
       const result = await xService.publishTextThread(accessToken, posts);
+      const hasMissingReply = Boolean(result.replyError);
       await sheets.recordXInteractiveLog({
         issue_id: slot.issueId,
         lang_code: lang,
-        status: 'Posted',
+        status: hasMissingReply ? 'Failed' : 'Posted',
         attempts: nextAttempts,
         post_id: result.tweetIds[0] ?? '',
         reply_id: result.tweetIds.slice(1).join(','),
         error: result.replyError ? `reply: ${result.replyError}` : '',
       });
-      posted += 1;
+      if (hasMissingReply) {
+        failed += 1;
+        if (nextAttempts >= MAX_ATTEMPTS) {
+          gaveUp.push(`${slot.issueId}/${lang}: reply: ${result.replyError}`);
+        }
+      } else {
+        posted += 1;
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       await sheets.recordXInteractiveLog({
@@ -123,6 +152,7 @@ export async function GET(request: Request) {
         lang_code: lang,
         status: 'Failed',
         attempts: nextAttempts,
+        post_id: existing?.post_id ?? '',
         error: message,
       });
       failed += 1;
