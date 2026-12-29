@@ -36,6 +36,12 @@ export interface ThreadsImageUploadParams {
   imageUrl: string;
 }
 
+export interface ThreadsTextPostParams {
+  channel: Channel;
+  text: string;
+  topicTag?: string;
+}
+
 interface ThreadsError {
   error?: { message?: string; error_user_msg?: string };
   error_message?: string;
@@ -205,6 +211,33 @@ export class ThreadsService {
         replyError: error instanceof Error ? error.message : 'Unknown reply error',
       };
     }
+  }
+
+  /** Publishes a text-only Threads post (up to 500 chars) with an optional sanitized topic_tag. */
+  async publishTextPost(params: ThreadsTextPostParams): Promise<string> {
+    const accessToken = await this.accessTokenFor(params.channel);
+    const userId = params.channel.threads_user_id;
+    if (!userId) {
+      throw new Error(`Missing threads_user_id for channel "${params.channel.channel_id}"`);
+    }
+
+    const bodyParams: Record<string, string> = {
+      media_type: 'TEXT',
+      text: params.text.slice(0, 500),
+      access_token: accessToken,
+    };
+    if (params.topicTag) {
+      const cleanTag = params.topicTag.replace(/[.&]/g, '').trim().slice(0, 50);
+      if (cleanTag) bodyParams.topic_tag = cleanTag;
+    }
+
+    const container = await request<{ id: string }>(`${API_BASE}/${userId}/threads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(bodyParams).toString(),
+    });
+
+    return this.publishContainer(params.channel, container.id);
   }
 
   /** Throws when Threads gave up on the container, so the caller creates a new one. */

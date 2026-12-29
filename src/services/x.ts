@@ -197,6 +197,33 @@ export class XService {
     return payload.data.id;
   }
 
+  /** Publishes a text-only tweet or self-reply thread (no media upload). */
+  async publishTextThread(
+    accessToken: string,
+    posts: string[],
+  ): Promise<{ tweetIds: string[]; replyError?: string }> {
+    if (posts.length === 0) throw new Error('X text thread has no posts');
+    const firstId = await this.postTweet(accessToken, { text: posts[0] });
+    const tweetIds = [firstId];
+    let prevId = firstId;
+    for (let i = 1; i < posts.length; i += 1) {
+      try {
+        const nextId = await this.postTweet(accessToken, {
+          text: posts[i],
+          replyToId: prevId,
+        });
+        tweetIds.push(nextId);
+        prevId = nextId;
+      } catch (error) {
+        return {
+          tweetIds,
+          replyError: error instanceof Error ? error.message : 'Unknown reply error',
+        };
+      }
+    }
+    return { tweetIds };
+  }
+
   /** Publishes an image tweet followed by self-reply thread posts. */
   async publishThread(
     accessToken: string,

@@ -23,6 +23,7 @@ jobs:
       - run: npm run check:posting-hours
       - run: npm run check:pipeline
       - run: npm run check:archive
+      - run: npm run check:interactive
 
   layout:
     runs-on: ubuntu-latest

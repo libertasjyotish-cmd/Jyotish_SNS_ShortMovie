@@ -274,6 +274,8 @@ export const SHEET_NAMES = {
   stories: 'Stories',
   threadsNewsletterLog: 'Threads_Newsletter_Log',
   xNewsletterLog: 'X_Newsletter_Log',
+  threadsInteractiveLog: 'Threads_Interactive_Log',
+  xInteractiveLog: 'X_Interactive_Log',
   xAccounts: 'X_Accounts',
 } as const;
 
@@ -382,6 +384,8 @@ export class GoogleSheetsService {
   private storiesSheetReady?: Promise<void>;
   private threadsNewsletterLogReady?: Promise<void>;
   private xNewsletterLogReady?: Promise<void>;
+  private threadsInteractiveLogReady?: Promise<void>;
+  private xInteractiveLogReady?: Promise<void>;
   private xAccountsReady?: Promise<void>;
 
   constructor() {
@@ -1812,6 +1816,114 @@ export class GoogleSheetsService {
       await this.patchRow(SHEET_NAMES.xNewsletterLog, existing.rowNumber, values);
     } else {
       await this.appendRow(SHEET_NAMES.xNewsletterLog, values);
+    }
+  }
+
+  private async ensureThreadsInteractiveLogSheet(): Promise<void> {
+    if (!this.threadsInteractiveLogReady) {
+      this.threadsInteractiveLogReady = this.createNewsletterLogSheet(
+        SHEET_NAMES.threadsInteractiveLog,
+      ).catch((error) => {
+        this.threadsInteractiveLogReady = undefined;
+        throw error;
+      });
+    }
+    return this.threadsInteractiveLogReady;
+  }
+
+  async getThreadsInteractiveLogs(): Promise<ThreadsNewsletterLogEntry[]> {
+    await this.ensureThreadsInteractiveLogSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.threadsInteractiveLog);
+    return rows
+      .filter((row) => row.values.issue_id && row.values.lang_code)
+      .map((row) => ({
+        issue_id: row.values.issue_id,
+        lang_code: row.values.lang_code as Language,
+        status: (row.values.status === 'Posted' ? 'Posted' : 'Failed') as 'Posted' | 'Failed',
+        attempts: toNumber(row.values.attempts) ?? 0,
+        post_id: row.values.post_id || undefined,
+        reply_id: row.values.reply_id || undefined,
+        error: row.values.error || undefined,
+        updated_at: row.values.updated_at || undefined,
+      }));
+  }
+
+  async recordThreadsInteractiveLog(
+    entry: Omit<ThreadsNewsletterLogEntry, 'updated_at'>,
+  ): Promise<void> {
+    await this.ensureThreadsInteractiveLogSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.threadsInteractiveLog);
+    const existing = rows.find(
+      (row) => row.values.issue_id === entry.issue_id && row.values.lang_code === entry.lang_code,
+    );
+    const values: Record<string, string> = {
+      issue_id: entry.issue_id,
+      lang_code: entry.lang_code,
+      status: entry.status,
+      attempts: String(entry.attempts),
+      post_id: entry.post_id ?? '',
+      reply_id: entry.reply_id ?? '',
+      error: (entry.error ?? '').slice(0, 300),
+      updated_at: new Date().toISOString(),
+    };
+    if (existing) {
+      await this.patchRow(SHEET_NAMES.threadsInteractiveLog, existing.rowNumber, values);
+    } else {
+      await this.appendRow(SHEET_NAMES.threadsInteractiveLog, values);
+    }
+  }
+
+  private async ensureXInteractiveLogSheet(): Promise<void> {
+    if (!this.xInteractiveLogReady) {
+      this.xInteractiveLogReady = this.createNewsletterLogSheet(
+        SHEET_NAMES.xInteractiveLog,
+      ).catch((error) => {
+        this.xInteractiveLogReady = undefined;
+        throw error;
+      });
+    }
+    return this.xInteractiveLogReady;
+  }
+
+  async getXInteractiveLogs(): Promise<ThreadsNewsletterLogEntry[]> {
+    await this.ensureXInteractiveLogSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.xInteractiveLog);
+    return rows
+      .filter((row) => row.values.issue_id && row.values.lang_code)
+      .map((row) => ({
+        issue_id: row.values.issue_id,
+        lang_code: row.values.lang_code as Language,
+        status: (row.values.status === 'Posted' ? 'Posted' : 'Failed') as 'Posted' | 'Failed',
+        attempts: toNumber(row.values.attempts) ?? 0,
+        post_id: row.values.post_id || undefined,
+        reply_id: row.values.reply_id || undefined,
+        error: row.values.error || undefined,
+        updated_at: row.values.updated_at || undefined,
+      }));
+  }
+
+  async recordXInteractiveLog(
+    entry: Omit<ThreadsNewsletterLogEntry, 'updated_at'>,
+  ): Promise<void> {
+    await this.ensureXInteractiveLogSheet();
+    const { rows } = await this.loadTable(SHEET_NAMES.xInteractiveLog);
+    const existing = rows.find(
+      (row) => row.values.issue_id === entry.issue_id && row.values.lang_code === entry.lang_code,
+    );
+    const values: Record<string, string> = {
+      issue_id: entry.issue_id,
+      lang_code: entry.lang_code,
+      status: entry.status,
+      attempts: String(entry.attempts),
+      post_id: entry.post_id ?? '',
+      reply_id: entry.reply_id ?? '',
+      error: (entry.error ?? '').slice(0, 300),
+      updated_at: new Date().toISOString(),
+    };
+    if (existing) {
+      await this.patchRow(SHEET_NAMES.xInteractiveLog, existing.rowNumber, values);
+    } else {
+      await this.appendRow(SHEET_NAMES.xInteractiveLog, values);
     }
   }
 
