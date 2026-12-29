@@ -16,7 +16,7 @@ export const FR_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'On le redoute, mais en pratique il met fin aux modes de travail et relations dépassés pour poser une base solide sur dix ans.',
       '',
-      'S\'accrocher à l\'ancien épuise ; trier ce qui est révolu allège aussitôt. Vérifiez si vous y êtes via l\'outil gratuit en bio.',
+      'S\'accrocher à l\'ancien épuise ; trier ce qui est révolu allège aussitôt. Vérifiez votre vrai signe lunaire et votre Dasha actif via l\'outil gratuit en bio.',
     ].join('\n'),
   },
   M03: {

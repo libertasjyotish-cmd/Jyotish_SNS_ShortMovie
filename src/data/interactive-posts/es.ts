@@ -16,7 +16,7 @@ export const ES_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Muchos le temen, pero en la práctica cierra formas de trabajo y vínculos que ya no encajan para construir la base de la próxima década.',
       '',
-      'Aferrarse a lo viejo agota; soltar lo caduco aligera de inmediato. Comprueba si estás en ese ciclo con la herramienta gratuita del perfil.',
+      'Aferrarse a lo viejo agota; soltar lo caduco aligera de inmediato. Revisa tu signo lunar real y tu periodo Dasha activo en la herramienta gratuita del perfil.',
     ].join('\n'),
   },
   M03: {

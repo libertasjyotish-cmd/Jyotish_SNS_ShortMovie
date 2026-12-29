@@ -16,7 +16,7 @@ export const DE_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Viele fürchten ihn, doch praktisch beendet er überholte Arbeitsformen und Beziehungen und baut ein tragfähiges Fundament für die nächsten zehn Jahre.',
       '',
-      'Am Alten festzuhalten kostet Kraft; Überholtes zu lösen entlastet sofort. Prüfen Sie Ihren Zyklus über das kostenlose Tool in unserer Bio.',
+      'Am Alten festzuhalten kostet Kraft; Überholtes zu lösen entlastet sofort. Prüfen Sie Ihr echtes Mondzeichen und Ihr aktives Dasha über das kostenlose Tool in unserer Bio.',
     ].join('\n'),
   },
   M03: {

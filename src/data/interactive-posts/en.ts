@@ -18,10 +18,10 @@ export const EN_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'People fear it, yet in practice it simply ends work styles and relationships that no longer fit and replaces them with a sturdier foundation for the next ten years.',
       '',
-      'Clinging to old structures drains you; trimming what has expired brings immediate relief. See whether you are in that cycle via the free chart tool in our bio.',
+      'Clinging to old structures drains you; trimming what has expired brings immediate relief. Check your true Moon sign and active planetary period via the free tool in our bio.',
     ].join('\n'),
     xText:
-      'Sade Sati (Saturn\'s 7.5-year transit) is often feared, yet in practice it ends work and relationships that no longer fit and builds a sturdier base for the next decade. Check your current cycle via the free chart tool in our bio.',
+      'Sade Sati (Saturn\'s 7.5-year transit) is often feared, yet in practice it ends work and relationships that no longer fit and builds a sturdier base for the next decade. Check your Moon sign and Dasha cycle via the free tool in our bio.',
   },
   M03: {
     threadsText: [

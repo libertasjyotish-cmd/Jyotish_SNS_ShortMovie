@@ -16,7 +16,7 @@ export const PT_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Muitos temem essa fase, mas na prática ela encerra rotinas e vínculos que não cabem mais e constrói a base dos próximos dez anos.',
       '',
-      'Apegar-se ao velho drena energia; encerrar o que venceu traz alívio rápido. Veja se você está nesse ciclo na ferramenta gratuita do perfil.',
+      'Apegar-se ao velho drena energia; encerrar o que venceu traz alívio rápido. Confira seu signo lunar real e seu período Dasha ativo na ferramenta gratuita do perfil.',
     ].join('\n'),
   },
   M03: {

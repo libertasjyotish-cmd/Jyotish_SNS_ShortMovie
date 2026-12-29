@@ -16,7 +16,7 @@ export const ID_INTERACTIVE_POSTS: LanguagePostPool = {
       '',
       'Banyak yang takut, padahal secara praktis fase ini menutup cara kerja dan relasi yang sudah tidak cocok untuk membentuk fondasi baru bagi dekade berikutnya.',
       '',
-      'Bertahan pada pola lama menguras energi; melepas yang usang langsung meringankan langkah. Cek apakah Anda sedang di siklus ini lewat tautan profil.',
+      'Bertahan pada pola lama menguras energi; melepas yang usang langsung meringankan langkah. Cek zodiak Bulan asli dan periode Dasha aktif Anda lewat tautan profil.',
     ].join('\n'),
   },
   M03: {
