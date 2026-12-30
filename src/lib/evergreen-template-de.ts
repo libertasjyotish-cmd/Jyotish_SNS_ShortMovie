@@ -331,6 +331,14 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     };
   },
   jupiter2027: (m) => {
+    const ordDat: Record<House, string> = {
+      1: 'ersten', 2: 'zweiten', 3: 'dritten', 4: 'vierten', 5: 'fünften', 6: 'sechsten',
+      7: 'siebten', 8: 'achten', 9: 'neunten', 10: 'zehnten', 11: 'elften', 12: 'zwölften',
+    };
+    const ordAcc: Record<House, string> = {
+      1: 'erste', 2: 'zweite', 3: 'dritte', 4: 'vierte', 5: 'fünfte', 6: 'sechste',
+      7: 'siebte', 8: 'achte', 9: 'neunte', 10: 'zehnte', 11: 'elfte', 12: 'zwölfte',
+    };
     const theme: Record<House, string> = {
       1: 'Selbstbestimmung und Neuanfang',
       2: 'Einkommen und familiären Rückhalt',
@@ -347,11 +355,19 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     };
     const h = houseFromMoon(m, 'Cancer');
     return {
-      hook: `${sign(m)}, wusstest du, dass Jupiter bis Juni 2027 fünf Monate in deinem ${h}. Haus steht?`,
-      body: `${VA} kehrt Jupiter am 25. Januar in seine Erhöhung im Krebs zurück und beleuchtet beim Mondzeichen ${sign(m)} das ${h}. Haus für ${theme[h]}. Ob ${sign(m)} wirklich dein Mondzeichen ist, entscheidet, wo du in diesen fünf Monaten handeln solltest.`,
+      hook: `${sign(m)}, wusstest du, dass Jupiter bis Juni 2027 fünf Monate in deinem ${ordDat[h]} Haus steht?`,
+      body: `${VA} kehrt Jupiter am fünfundzwanzigsten Januar in seine Erhöhung im Krebs zurück und beleuchtet beim Mondzeichen ${sign(m)} das ${ordAcc[h]} Haus für ${theme[h]}. Ob ${sign(m)} wirklich dein Mondzeichen ist, entscheidet, wo du in diesen fünf Monaten handeln solltest.`,
     };
   },
   rahuketu2027: (m) => {
+    const ordDat: Record<House, string> = {
+      1: 'ersten', 2: 'zweiten', 3: 'dritten', 4: 'vierten', 5: 'fünften', 6: 'sechsten',
+      7: 'siebten', 8: 'achten', 9: 'neunten', 10: 'zehnten', 11: 'elften', 12: 'zwölften',
+    };
+    const ordAcc: Record<House, string> = {
+      1: 'erste', 2: 'zweite', 3: 'dritte', 4: 'vierte', 5: 'fünfte', 6: 'sechste',
+      7: 'siebte', 8: 'achte', 9: 'neunte', 10: 'zehnte', 11: 'elfte', 12: 'zwölfte',
+    };
     const theme: Record<House, string> = {
       1: 'Identität und Lebensrichtung',
       2: 'Einkommen und familiäre Wurzeln',
@@ -368,8 +384,8 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     };
     const h = houseFromMoon(m, 'Capricorn');
     return {
-      hook: `${sign(m)}, wusstest du, dass Rahu bis Juni 2028 in deinem ${h}. Haus bleibt?`,
-      body: `${VA} aktivieren Rahu im Steinbock und Ketu im Krebs eineinhalb Jahre lang beim Mondzeichen ${sign(m)} das ${h}. Haus für ${theme[h]}. Zu wissen, ob dein wahres Mondzeichen ${sign(m)} ist, verändert deinen Schwerpunkt in dieser Zeit.`,
+      hook: `${sign(m)}, wusstest du, dass Rahu bis Juni 2028 in deinem ${ordDat[h]} Haus bleibt?`,
+      body: `${VA} aktivieren Rahu im Steinbock und Ketu im Krebs eineinhalb Jahre lang beim Mondzeichen ${sign(m)} das ${ordAcc[h]} Haus für ${theme[h]}. Zu wissen, ob dein wahres Mondzeichen ${sign(m)} ist, verändert deinen Schwerpunkt in dieser Zeit.`,
     };
   },
   sidereal: (sun) => ({
