@@ -5,8 +5,10 @@ import {
   DashaLord,
   EvergreenTemplate,
   Gana,
+  House,
   Nakshatra,
   RULER,
+  houseFromMoon,
   sadesatiSigns,
   signDashaLords,
   signFrom,
@@ -307,6 +309,48 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return {
       hook: `${sign(m)}, tahukah Anda ada periode Rahu selama 18 tahun?`,
       body: `${VA} periode Rahu berlangsung 18 tahun dan menggerakkan ${focus[m]} dengan kuat bagi zodiak Bulan ${sign(m)}. Mengetahui apakah Anda sedang menjalaninya sekarang atau kapan ia tiba mengubah pilihan langkah Anda.`,
+    };
+  },
+  jupiter2027: (m) => {
+    const theme: Record<House, string> = {
+      1: 'arah diri dan pembaruan hidup',
+      2: 'pendapatan dan fondasi keluarga',
+      3: 'komunikasi dan langkah baru',
+      4: 'rumah dan ketenangan batin',
+      5: 'kreativitas dan pembelajaran',
+      6: 'pekerjaan dan kebiasaan harian',
+      7: 'hubungan dan kerja sama penting',
+      8: 'titik balik mendalam dan pembaruan batin',
+      9: 'ilmu, bimbingan, dan keberuntungan',
+      10: 'karier dan kedudukan sosial',
+      11: 'jaringan dan pendapatan',
+      12: 'pelepasan dan penjernihan batin',
+    };
+    const h = houseFromMoon(m, 'Cancer');
+    return {
+      hook: `${sign(m)}, tahukah Anda Jupiter masuk rumah ke-${h} selama 5 bulan hingga Juni 2027?`,
+      body: `${VA} pada 25 Januari Jupiter kembali ke posisi terkuatnya di Cancer dan menerangi rumah ke-${h} seputar ${theme[h]} bagi zodiak Bulan ${sign(m)}. Memastikan apakah Bulan Anda benar-benar ${sign(m)} menentukan bidang gerak terbaik selama lima bulan ini.`,
+    };
+  },
+  rahuketu2027: (m) => {
+    const theme: Record<House, string> = {
+      1: 'jati diri dan arah hidup',
+      2: 'pendapatan dan akar keluarga',
+      3: 'ekspresi dan tantangan baru',
+      4: 'rumah dan landasan emosi',
+      5: 'kreativitas dan pembelajaran',
+      6: 'pekerjaan dan disiplin harian',
+      7: 'hubungan dan kemitraan',
+      8: 'perubahan mendalam dan transformasi',
+      9: 'ilmu dan wawasan luas',
+      10: 'karier dan peran sosial',
+      11: 'jaringan dan hasil nyata',
+      12: 'pelepasan beban dan penataan batin',
+    };
+    const h = houseFromMoon(m, 'Capricorn');
+    return {
+      hook: `${sign(m)}, tahukah Anda Rahu berada di rumah ke-${h} hingga Juni 2028?`,
+      body: `${VA} Rahu di Capricorn dan Ketu di Cancer mengaktifkan rumah ke-${h} seputar ${theme[h]} bagi zodiak Bulan ${sign(m)} selama satu setengah tahun. Memastikan zodiak Bulan asli Anda mengubah fokus utama dalam periode ini.`,
     };
   },
   sidereal: (sun) => ({

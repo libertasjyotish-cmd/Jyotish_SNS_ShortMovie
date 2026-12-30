@@ -5,8 +5,10 @@ import {
   DashaLord,
   EvergreenTemplate,
   Gana,
+  House,
   Nakshatra,
   RULER,
+  houseFromMoon,
   sadesatiSigns,
   signDashaLords,
   signFrom,
@@ -308,6 +310,56 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return {
       hook: `${sign(m)}, saviez-vous qu’il existe une période de Rahu de 18 ans ?`,
       body: `${VA} la période de Rahu dure 18 ans et met fortement en mouvement ${focus[m]} pour la Lune en ${sign(m)}. Savoir si vous y êtes déjà ou quand elle arrive change vos choix.`,
+    };
+  },
+  jupiter2027: (m) => {
+    const ord: Record<House, string> = {
+      1: '1re', 2: '2e', 3: '3e', 4: '4e', 5: '5e', 6: '6e',
+      7: '7e', 8: '8e', 9: '9e', 10: '10e', 11: '11e', 12: '12e',
+    };
+    const theme: Record<House, string> = {
+      1: 'votre élan et votre renouveau',
+      2: 'les revenus et l’équilibre familial',
+      3: 'la parole et les initiatives',
+      4: 'le foyer et la paix intérieure',
+      5: 'la créativité et l’apprentissage',
+      6: 'le travail et le quotidien',
+      7: 'les partenariats et les alliances',
+      8: 'les tournants profonds et le renouveau',
+      9: 'les études et la chance',
+      10: 'la carrière et votre place sociale',
+      11: 'les réseaux et les revenus',
+      12: 'le lâcher-prise et la clarté intérieure',
+    };
+    const h = houseFromMoon(m, 'Cancer');
+    return {
+      hook: `${sign(m)}, saviez-vous que Jupiter entre en ${ord[h]} maison pour 5 mois jusqu’en juin 2027 ?`,
+      body: `${VA} le 25 janvier Jupiter revient en exaltation en Cancer et éclaire la ${ord[h]} maison, liée à ${theme[h]}, pour la Lune en ${sign(m)}. Vérifier si votre vraie Lune est en ${sign(m)} indique où agir durant ces cinq mois.`,
+    };
+  },
+  rahuketu2027: (m) => {
+    const ord: Record<House, string> = {
+      1: '1re', 2: '2e', 3: '3e', 4: '4e', 5: '5e', 6: '6e',
+      7: '7e', 8: '8e', 9: '9e', 10: '10e', 11: '11e', 12: '12e',
+    };
+    const theme: Record<House, string> = {
+      1: 'votre identité et votre cap',
+      2: 'les revenus et les racines familiales',
+      3: 'l’expression et les défis nouveaux',
+      4: 'le foyer et votre socle émotionnel',
+      5: 'la créativité et l’apprentissage',
+      6: 'le travail et la discipline',
+      7: 'les relations et les partenariats',
+      8: 'les mutations profondes',
+      9: 'les études et les nouveaux horizons',
+      10: 'la carrière et la reconnaissance',
+      11: 'les réseaux et les gains',
+      12: 'le tri intérieur et le lâcher-prise',
+    };
+    const h = houseFromMoon(m, 'Capricorn');
+    return {
+      hook: `${sign(m)}, saviez-vous que Rahu reste dans votre ${ord[h]} maison jusqu’en juin 2028 ?`,
+      body: `${VA} Rahu en Capricorne et Ketu en Cancer activent pendant un an et demi la ${ord[h]} maison, liée à ${theme[h]}, pour la Lune en ${sign(m)}. Connaître votre véritable signe lunaire change votre terrain prioritaire.`,
     };
   },
   sidereal: (sun) => ({

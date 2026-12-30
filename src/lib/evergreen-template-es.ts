@@ -5,8 +5,10 @@ import {
   DashaLord,
   EvergreenTemplate,
   Gana,
+  House,
   Nakshatra,
   RULER,
+  houseFromMoon,
   sadesatiSigns,
   signDashaLords,
   signFrom,
@@ -307,6 +309,48 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return {
       hook: `${sign(m)}, ¿sabías que existe un periodo de Rahu de 18 años?`,
       body: `${VA} el periodo de Rahu dura 18 años y mueve con fuerza ${focus[m]} para la Luna en ${sign(m)}. Saber si ya estás dentro o cuándo llegará cambia por completo tus decisiones.`,
+    };
+  },
+  jupiter2027: (m) => {
+    const theme: Record<House, string> = {
+      1: 'tu rumbo y renovación personal',
+      2: 'los ingresos y la estabilidad familiar',
+      3: 'la comunicación y los nuevos impulsos',
+      4: 'el hogar y la calma interior',
+      5: 'la creatividad y el aprendizaje',
+      6: 'el trabajo y los hábitos diarios',
+      7: 'las relaciones y alianzas clave',
+      8: 'los giros profundos y la renovación interior',
+      9: 'el estudio y la buena fortuna',
+      10: 'la carrera y tu posición social',
+      11: 'las redes y los ingresos',
+      12: 'el cierre de ciclos y la claridad interior',
+    };
+    const h = houseFromMoon(m, 'Cancer');
+    return {
+      hook: `${sign(m)}, ¿sabías que Júpiter entra en tu casa ${h} cinco meses hasta junio de 2027?`,
+      body: `${VA} el 25 de enero Júpiter vuelve a su exaltación en Cáncer e ilumina la casa ${h} de ${theme[h]} para la Luna en ${sign(m)}. Confirmar si ${sign(m)} es tu verdadero signo lunar define dónde actuar estos cinco meses.`,
+    };
+  },
+  rahuketu2027: (m) => {
+    const theme: Record<House, string> = {
+      1: 'tu identidad y dirección',
+      2: 'los ingresos y las raíces familiares',
+      3: 'la expresión y los nuevos retos',
+      4: 'el hogar y tu base emocional',
+      5: 'la creatividad y el aprendizaje',
+      6: 'el trabajo y la disciplina diaria',
+      7: 'los vínculos y asociaciones',
+      8: 'los cambios profundos y la transformación',
+      9: 'los estudios y nuevos horizontes',
+      10: 'la carrera y el reconocimiento',
+      11: 'los contactos y las ganancias',
+      12: 'soltar cargas y ordenar la mente',
+    };
+    const h = houseFromMoon(m, 'Capricorn');
+    return {
+      hook: `${sign(m)}, ¿sabías que Rahu estará en tu casa ${h} hasta junio de 2028?`,
+      body: `${VA} Rahu en Capricornio y Ketu en Cáncer activan durante año y medio la casa ${h} de ${theme[h]} para la Luna en ${sign(m)}. Saber si tu signo lunar real es ${sign(m)} cambia tu prioridad en esta etapa.`,
     };
   },
   sidereal: (sun) => ({

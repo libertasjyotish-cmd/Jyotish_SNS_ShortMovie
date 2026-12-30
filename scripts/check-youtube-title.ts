@@ -9,7 +9,7 @@
  */
 import { LANGUAGES, type Language } from '@/lib/languages';
 import { weekPeriodTitleLabel } from '@/lib/period';
-import { SIGN_THEME_SERIES } from '@/lib/sign-themes';
+import { ALL_SIGN_THEME_SERIES } from '@/lib/sign-themes';
 import { MOON_SIGN_NOTE, TITLE_KEYWORDS, buildYouTubeTitle } from '@/lib/youtube-seo';
 import { zodiacName } from '@/lib/zodiac-names';
 
@@ -65,7 +65,7 @@ for (const lang of LANGUAGES) {
       );
     }
   }
-  for (const series of SIGN_THEME_SERIES) {
+  for (const series of ALL_SIGN_THEME_SERIES) {
     const title = buildYouTubeTitle({ lang, zodiacSign: sign, hook: HOOKS[lang], series });
     check(`${lang} ${series}: over 100 chars`, title.length <= 100);
     const hasMoonNote = title.includes(lang === 'ja' ? '（月星座）' : MOON_SIGN_NOTE[lang]);

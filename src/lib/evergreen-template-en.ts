@@ -8,8 +8,10 @@ import {
   DashaLord,
   EvergreenTemplate,
   Gana,
+  House,
   Nakshatra,
   RULER,
+  houseFromMoon,
   sadesatiSigns,
   signDashaLords,
   signFrom,
@@ -349,6 +351,56 @@ const EN_SERIES: Record<SignThemeSeries, (moon: Sign) => EvergreenTemplate> = {
     return {
       hook: `${moon}, did you know you have an 18-year Rahu period?`,
       body: `In Vedic astrology, Rahu Dasha lasts 18 years and magnifies ${focus[moon]} for a ${moon} Moon. Whether you are in it now or approaching it changes your next move.`,
+    };
+  },
+  jupiter2027: (moon) => {
+    const ord: Record<House, string> = {
+      1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', 6: '6th',
+      7: '7th', 8: '8th', 9: '9th', 10: '10th', 11: '11th', 12: '12th',
+    };
+    const theme: Record<House, string> = {
+      1: 'self-direction and personal renewal',
+      2: 'income and family stability',
+      3: 'voice and bold initiative',
+      4: 'home and emotional grounding',
+      5: 'creativity and learning',
+      6: 'work and daily routines',
+      7: 'partnerships and key alliances',
+      8: 'deep turning points and inner renewal',
+      9: 'study, guidance and fortune',
+      10: 'career and public standing',
+      11: 'networks and income',
+      12: 'release and inner clarity',
+    };
+    const h = houseFromMoon(moon, 'Cancer');
+    return {
+      hook: `${moon}, did you know Jupiter enters your ${ord[h]} house for 5 months until June 2027?`,
+      body: `In Vedic astrology, Jupiter returns to exalted Cancer on January 25, illuminating your ${ord[h]} house of ${theme[h]} for a ${moon} Moon. Whether ${moon} is truly your Moon sign decides where to act in these five months.`,
+    };
+  },
+  rahuketu2027: (moon) => {
+    const ord: Record<House, string> = {
+      1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', 6: '6th',
+      7: '7th', 8: '8th', 9: '9th', 10: '10th', 11: '11th', 12: '12th',
+    };
+    const theme: Record<House, string> = {
+      1: 'identity and direction',
+      2: 'income and family roots',
+      3: 'communication and new ventures',
+      4: 'home and inner foundations',
+      5: 'creativity and learning',
+      6: 'work and daily discipline',
+      7: 'relationships and partnerships',
+      8: 'deep shifts and transformation',
+      9: 'study and wider horizons',
+      10: 'career and social standing',
+      11: 'networks and gains',
+      12: 'letting go and inner renewal',
+    };
+    const h = houseFromMoon(moon, 'Capricorn');
+    return {
+      hook: `${moon}, did you know Rahu stays in your ${ord[h]} house until June 2028?`,
+      body: `In Vedic astrology, Rahu in Capricorn and Ketu in Cancer activate your ${ord[h]} house of ${theme[h]} for a ${moon} Moon over the next 18 months. Knowing if ${moon} is your real Moon sign changes your main focus.`,
     };
   },
   sidereal: (sun) => ({

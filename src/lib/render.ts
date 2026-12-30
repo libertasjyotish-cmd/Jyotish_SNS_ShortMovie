@@ -10,7 +10,7 @@ import {
   shuffledSlot,
   weekStartFromId,
 } from '@/lib/schedule';
-import { SIGN_THEME_SERIES } from '@/lib/sign-themes';
+import { ALL_SIGN_THEME_SERIES } from '@/lib/sign-themes';
 import { ZODIAC_SIGNS } from '@/lib/zodiac-names';
 import { CreatomateService } from '@/services/creatomate';
 import { GeneratedScript } from '@/services/gemini';
@@ -227,7 +227,7 @@ export function pickBackground(
   const day = dayOfWeek ? DAY_OFFSET[dayOfWeek as DayOfWeek] : undefined;
   if (!week || day === undefined) return urls[stableHash(taskId) % urls.length];
 
-  const isSignTheme = SIGN_THEME_SERIES.some((series) => taskId.includes(`-sign-${series}-`));
+  const isSignTheme = ALL_SIGN_THEME_SERIES.some((series) => taskId.includes(`-sign-${series}-`));
   const sign = ZODIAC_SIGNS.indexOf(
     (taskId.split('-').pop() ?? '') as (typeof ZODIAC_SIGNS)[number],
   );

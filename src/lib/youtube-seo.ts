@@ -40,6 +40,8 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     sadesati: '土星の7年半「サデサティ」',
     dasha: '120年周期「ダシャー」',
     rahu: '18年の「ラーフ期」',
+    jupiter2027: '2027年6月まで・木星の5か月',
+    rahuketu2027: '2028年6月まで「ラーフ・ケートゥ」',
   },
   en: {
     compat: 'Compatibility',
@@ -60,6 +62,8 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     sadesati: '7.5-Year Sade Sati',
     dasha: '120-Year Dasha Cycle',
     rahu: '18-Year Rahu Dasha',
+    jupiter2027: '5-Month Exalted Jupiter (Until Jun 2027)',
+    rahuketu2027: 'Rahu-Ketu Shift (Until Jun 2028)',
   },
   es: {
     compat: 'Compatibilidad',
@@ -80,6 +84,8 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     sadesati: 'Sade Sati de 7 años y medio',
     dasha: 'Ciclo Dasha de 120 años',
     rahu: 'Periodo de Rahu (18 años)',
+    jupiter2027: 'Júpiter en Cáncer: 5 meses (hasta jun 2027)',
+    rahuketu2027: 'Eje Rahu-Ketu (hasta jun 2028)',
   },
   pt: {
     compat: 'Compatibilidade',
@@ -100,6 +106,8 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     sadesati: 'Sade Sati de 7 anos e meio',
     dasha: 'Ciclo Dasha de 120 anos',
     rahu: 'Período de Rahu (18 anos)',
+    jupiter2027: 'Júpiter em Câncer: 5 meses (até jun 2027)',
+    rahuketu2027: 'Eixo Rahu-Ketu (até jun 2028)',
   },
   id: {
     compat: 'Kecocokan',
@@ -120,6 +128,8 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     sadesati: 'Sade Sati 7,5 Tahun',
     dasha: 'Siklus Dasha 120 Tahun',
     rahu: 'Periode Rahu 18 Tahun',
+    jupiter2027: 'Jupiter di Cancer: 5 Bulan (s/d Jun 2027)',
+    rahuketu2027: 'Poros Rahu-Ketu (s/d Jun 2028)',
   },
   ar: {
     compat: 'التوافق',
@@ -140,6 +150,8 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     sadesati: 'سادي ساتي لسبع سنوات ونصف',
     dasha: 'دورة داشا لـ 120 عاماً',
     rahu: 'فترة راهو لـ 18 عاماً',
+    jupiter2027: 'المشتري في السرطان: 5 أشهر (حتى يونيو 2027)',
+    rahuketu2027: 'محور راهو وكيتو (حتى يونيو 2028)',
   },
   fr: {
     compat: 'Compatibilité',
@@ -160,6 +172,8 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     sadesati: 'Sade Sati de 7 ans et demi',
     dasha: 'Cycle Dasha de 120 ans',
     rahu: 'Période de Rahu (18 ans)',
+    jupiter2027: 'Jupiter en Cancer : 5 mois (jusqu’en juin 2027)',
+    rahuketu2027: 'Axe Rahu-Ketu (jusqu’en juin 2028)',
   },
   de: {
     compat: 'Kompatibilität',
@@ -180,6 +194,8 @@ export const SERIES_KEYWORDS: Record<Language, Record<SignThemeSeries, string>> 
     sadesati: '7,5 Jahre Sade Sati',
     dasha: '120-Jahre-Dasha-Zyklus',
     rahu: '18 Jahre Rahu-Dasha',
+    jupiter2027: 'Jupiter im Krebs: 5 Monate (bis Juni 2027)',
+    rahuketu2027: 'Rahu-Ketu-Achse (bis Juni 2028)',
   },
 };
 
