@@ -11,6 +11,7 @@ import { reuseCycle, voiceForTask } from '@/lib/reuse-cycle';
  * Usage: npm run check:sign-order
  */
 import {
+  ALL_SIGN_THEME_SERIES,
   SIGN_THEME_SERIES,
   SIGNS_BY_DAY,
   seriesForWeek,
@@ -72,6 +73,9 @@ for (const [week, series] of [
   ['2026-W53', 'sadesati'],
   ['2027-W01', 'dasha'],
   ['2027-W02', 'rahu'],
+  ['2027-W03', 'jupiter2027'],
+  ['2027-W04', 'rahuketu2027'],
+  ['2027-W05', 'avoid'],
 ] as const) {
   if (seriesForWeek(week) !== series) failures.push(`${week} runs ${seriesForWeek(week)}, want ${series}`);
 }
@@ -113,7 +117,7 @@ const builders = {
   de: buildEvergreenTemplateDe,
 };
 for (const [lang, build] of Object.entries(builders)) {
-  for (const series of SIGN_THEME_SERIES) {
+  for (const series of ALL_SIGN_THEME_SERIES) {
     for (const sign of ZODIAC_SIGNS) {
       const moon = sign.charAt(0).toUpperCase() + sign.slice(1);
       if (!build(series, moon)) failures.push(`${lang} ${series} ${sign} has no template`);

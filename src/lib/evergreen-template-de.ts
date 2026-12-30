@@ -5,8 +5,10 @@ import {
   DashaLord,
   EvergreenTemplate,
   Gana,
+  House,
   Nakshatra,
   RULER,
+  houseFromMoon,
   sadesatiSigns,
   signDashaLords,
   signFrom,
@@ -326,6 +328,48 @@ const SERIES: Record<SignThemeSeries, (m: Sign) => EvergreenTemplate> = {
     return {
       hook: `${sign(m)}, wusstest du von der 18-jährigen Rahu-Phase?`,
       body: `${VA} dauert die Rahu-Phase 18 Jahre und bringt beim Mondzeichen ${sign(m)} besonders ${focus[m]} in Bewegung. Ob du schon darin bist oder wann sie kommt, verändert deine Entscheidungen.`,
+    };
+  },
+  jupiter2027: (m) => {
+    const theme: Record<House, string> = {
+      1: 'Selbstbestimmung und Neuanfang',
+      2: 'Einkommen und familiären Rückhalt',
+      3: 'Ausdruck und mutige Initiative',
+      4: 'Zuhause und innere Ruhe',
+      5: 'Kreativität und Lernen',
+      6: 'Arbeit und tägliche Routine',
+      7: 'Partnerschaft und wichtige Bündnisse',
+      8: 'tiefe Wendepunkte und innere Erneuerung',
+      9: 'Wissen, Führung und Glück',
+      10: 'Karriere und gesellschaftliche Stellung',
+      11: 'Netzwerk und Einkommen',
+      12: 'Loslassen und innere Klarheit',
+    };
+    const h = houseFromMoon(m, 'Cancer');
+    return {
+      hook: `${sign(m)}, wusstest du, dass Jupiter bis Juni 2027 fünf Monate in deinem ${h}. Haus steht?`,
+      body: `${VA} kehrt Jupiter am 25. Januar in seine Erhöhung im Krebs zurück und beleuchtet beim Mondzeichen ${sign(m)} das ${h}. Haus für ${theme[h]}. Ob ${sign(m)} wirklich dein Mondzeichen ist, entscheidet, wo du in diesen fünf Monaten handeln solltest.`,
+    };
+  },
+  rahuketu2027: (m) => {
+    const theme: Record<House, string> = {
+      1: 'Identität und Lebensrichtung',
+      2: 'Einkommen und familiäre Wurzeln',
+      3: 'Kommunikation und neue Vorstöße',
+      4: 'Zuhause und emotionales Fundament',
+      5: 'Kreativität und Lernen',
+      6: 'Arbeit und Disziplin im Alltag',
+      7: 'Beziehungen und Partnerschaften',
+      8: 'tiefgreifenden Wandel',
+      9: 'Studium und neue Horizonte',
+      10: 'Karriere und Anerkennung',
+      11: 'Kontakte und Erträge',
+      12: 'Loslassen und innere Ordnung',
+    };
+    const h = houseFromMoon(m, 'Capricorn');
+    return {
+      hook: `${sign(m)}, wusstest du, dass Rahu bis Juni 2028 in deinem ${h}. Haus bleibt?`,
+      body: `${VA} aktivieren Rahu im Steinbock und Ketu im Krebs eineinhalb Jahre lang beim Mondzeichen ${sign(m)} das ${h}. Haus für ${theme[h]}. Zu wissen, ob dein wahres Mondzeichen ${sign(m)} ist, verändert deinen Schwerpunkt in dieser Zeit.`,
     };
   },
   sidereal: (sun) => ({

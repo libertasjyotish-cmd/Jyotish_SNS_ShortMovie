@@ -13,7 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { lintEvergreenEntry } from '@/lib/evergreen-cta';
 import { lintRequirements } from '@/lib/script-lint';
 import {
-  SIGN_THEME_SERIES,
+  ALL_SIGN_THEME_SERIES,
   SIGNS_BY_DAY,
   signThemeScriptId,
   type SignThemeSeries,
@@ -61,12 +61,12 @@ function parseArgs(argv: string[]) {
         .slice('--signs='.length)
         .split(',')
         .map((name) => name.trim() as ZodiacSign);
-    } else if (SIGN_THEME_SERIES.includes(arg as SignThemeSeries)) series = arg as SignThemeSeries;
+    } else if (ALL_SIGN_THEME_SERIES.includes(arg as SignThemeSeries)) series = arg as SignThemeSeries;
     else if (ALL_LANGS.includes(arg as Language)) langs.push(arg as Language);
     else throw new Error(`unknown argument: ${arg}`);
   }
 
-  if (!series) throw new Error(`pass a series: ${SIGN_THEME_SERIES.join(', ')}`);
+  if (!series) throw new Error(`pass a series: ${ALL_SIGN_THEME_SERIES.join(', ')}`);
   if (langs.length === 0) langs.push('ja');
   const unknown = signs.filter((sign) => !ZODIAC_SIGNS.includes(sign));
   if (unknown.length > 0) throw new Error(`unknown signs: ${unknown.join(', ')}`);

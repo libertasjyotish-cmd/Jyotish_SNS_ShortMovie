@@ -36,7 +36,27 @@ export const SIGN_THEME_SERIES = [
   'habit',
 ] as const;
 
-export type SignThemeSeries = (typeof SIGN_THEME_SERIES)[number];
+/**
+ * One-off dated transit series injected into a specific ISO week without shifting the 18-week
+ * evergreen rotation.
+ */
+export const SPECIAL_SIGN_SERIES = [
+  'jupiter2027',
+  'rahuketu2027',
+] as const;
+
+export const ALL_SIGN_THEME_SERIES = [
+  ...SIGN_THEME_SERIES,
+  ...SPECIAL_SIGN_SERIES,
+] as const;
+
+export type SignThemeSeries = (typeof ALL_SIGN_THEME_SERIES)[number];
+
+/** One-time week overrides: keyed by exact ISO week id so dated series never repeat next year. */
+export const WEEK_SERIES_OVERRIDE: Partial<Record<string, SignThemeSeries>> = {
+  '2027-W03': 'jupiter2027',
+  '2027-W04': 'rahuketu2027',
+};
 
 const ID_PREFIX = 'sign-';
 
@@ -57,6 +77,8 @@ export const SIGNS_BY_DAY: Partial<Record<DayOfWeek, readonly ZodiacSign[]>> = {
 const ROTATION_START = 2026 * 53 + 43;
 
 export function seriesForWeek(weekId: string): SignThemeSeries {
+  const override = WEEK_SERIES_OVERRIDE[weekId];
+  if (override) return override;
   const [year, week] = weekId.split('-W').map(Number);
   // Counted from 2026-W43, which ran the first series: the code-built scripts start there.
   const n = SIGN_THEME_SERIES.length;
@@ -119,7 +141,7 @@ export function parseSignThemeId(
 ): { series: SignThemeSeries; sign: ZodiacSign } | undefined {
   if (!script_id.startsWith(ID_PREFIX)) return undefined;
   const [series, sign] = script_id.slice(ID_PREFIX.length).split('-');
-  if (!SIGN_THEME_SERIES.includes(series as SignThemeSeries)) return undefined;
+  if (!ALL_SIGN_THEME_SERIES.includes(series as SignThemeSeries)) return undefined;
   if (!ZODIAC_SIGNS.includes(sign as ZodiacSign)) return undefined;
   return { series: series as SignThemeSeries, sign: sign as ZodiacSign };
 }

@@ -484,6 +484,13 @@ export function sadesatiSigns(sign: Sign): [Sign, Sign, Sign] {
   return [signFrom(sign, 12), sign, signFrom(sign, 2)];
 }
 
+export type House = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+/** Whole-sign house (1..12) of `transitSign` counted from `moon`. */
+export function houseFromMoon(moon: Sign, transitSign: Sign): House {
+  return ((((SIGNS.indexOf(transitSign) - SIGNS.indexOf(moon)) % 12) + 12) % 12 + 1) as House;
+}
+
 export type DashaLord = 'Ketu' | 'Venus' | 'Sun' | 'Moon' | 'Mars' | 'Rahu' | 'Jupiter' | 'Saturn' | 'Mercury';
 
 const DASHA_ORDER: readonly DashaLord[] = [
@@ -577,6 +584,41 @@ function rahuJa(moon: Sign): EvergreenTemplate {
   };
 }
 
+const JA_HOUSE_THEME: Record<House, string> = {
+  1: '自分自身と生き方の軸',
+  2: '収入と家族の基盤',
+  3: '発信力と新しい挑戦',
+  4: '居場所と心の土台',
+  5: '創造性と学び',
+  6: '仕事と日々の習慣',
+  7: '対人関係とパートナーシップ',
+  8: '深い転機と内面の刷新',
+  9: '学びと運の広がり',
+  10: 'キャリアと社会的立場',
+  11: '人脈と収入',
+  12: '手放しと心の整理',
+};
+
+function jupiter2027Ja(moon: Sign): EvergreenTemplate {
+  const h = houseFromMoon(moon, 'Cancer');
+  return {
+    hook: `${JA_SIGN[moon]}は2027年6月までの5か月、木星が「第${h}室」に入ると知っていましたか。`,
+    body:
+      `インド占星術では1月25日に木星が最も力を発揮する蟹座へ戻り、${JA_SIGN[moon]}の月では${JA_HOUSE_THEME[h]}が広がる第${h}室を照らします。` +
+      `自分の月星座が本当に${JA_SIGN[moon]}かで、この5か月で動くべき分野が変わります。`,
+  };
+}
+
+function rahuketu2027Ja(moon: Sign): EvergreenTemplate {
+  const h = houseFromMoon(moon, 'Capricorn');
+  return {
+    hook: `${JA_SIGN[moon]}は2028年6月まで「第${h}室」にラーフが入ると知っていましたか。`,
+    body:
+      `インド占星術ではラーフが山羊座・ケートゥが蟹座へ移り、約1年半かけて${JA_SIGN[moon]}の月では${JA_HOUSE_THEME[h]}が動く第${h}室を刺激します。` +
+      `自分の月星座が本当に${JA_SIGN[moon]}かで、この1年半の主戦場が変わります。`,
+  };
+}
+
 const JA_SERIES: Partial<Record<SignThemeSeries, (moon: Sign) => EvergreenTemplate>> = {
   work: workJa,
   compat: compatJa,
@@ -596,6 +638,8 @@ const JA_SERIES: Partial<Record<SignThemeSeries, (moon: Sign) => EvergreenTempla
   sadesati: sadesatiJa,
   dasha: dashaJa,
   rahu: rahuJa,
+  jupiter2027: jupiter2027Ja,
+  rahuketu2027: rahuketu2027Ja,
 };
 
 /** The fixed script of one sign in one series, or null while that series has no template. */
